@@ -32,24 +32,31 @@ public class Mensagem {
     @Column(nullable = false)
     private String criadoEm;
 
-  
     @Column(name = "tipo_mensagem", nullable = false, length = 30)
-    private String tipoMensagem; // 'TEXTO' ou 'PEDIDO_ALUGUEL'
+    private String tipoMensagem;
 
     @Column(name = "solicitacao_id")
-    private String solicitacaoId; // null se tipoMensagem = 'TEXTO'
+    private String solicitacaoId;
 
     @Column(name = "status_solicitacao", length = 30)
-    private String statusSolicitacao; // null se tipoMensagem = 'TEXTO'
+    private String statusSolicitacao;
+
+    @Column(nullable = false)
+    private boolean lida = false;
+
+    @Column(nullable = false)
+    private boolean excluida = false;
 
     @PrePersist
     public void prePersist() {
         if (this.idMensagem == null || this.idMensagem.isEmpty()) {
             this.idMensagem = UUID.randomUUID().toString();
         }
+
         if (this.criadoEm == null || this.criadoEm.isEmpty()) {
             this.criadoEm = LocalDateTime.now().toString();
         }
+
         if (this.tipoMensagem == null || this.tipoMensagem.isEmpty()) {
             this.tipoMensagem = "TEXTO";
         }

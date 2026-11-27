@@ -53,10 +53,15 @@
       font-size: 15px;
       font-weight: 700;
       color: var(--app-text-title);
-      margin: 0 0 4px;
+      margin: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
 
     .conversa-preview {
+      flex: 1;
+      min-width: 0;
       font-size: 13px;
       color: var(--app-text-muted);
       margin: 0;
@@ -65,5 +70,62 @@
       text-overflow: ellipsis;
       font-weight: 500;
     }
+  }
+}
+
+.conversa-topo,
+.conversa-rodape {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.conversa-topo {
+  margin-bottom: 5px;
+}
+
+.conversa-horario {
+  font-size: 11px;
+  color: var(--app-text-muted);
+  flex-shrink: 0;
+}
+
+.contador-nao-lidas {
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 50px;
+  background: #27ae60;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.conversa-nao-lida {
+  .conversa-preview {
+    color: var(--app-text-title) !important;
+    font-weight: 700 !important;
+  }
+
+  .conversa-horario {
+    color: #27ae60;
+    font-weight: 700;
+  }
+}
+
+.btn-excluir-conversa {
+  background: transparent;
+  border: none;
+  color: var(--app-text-muted);
+  padding: 8px;
+  margin-left: 5px;
+  cursor: pointer;
+
+  ion-icon {
+    font-size: 19px;
   }
 }

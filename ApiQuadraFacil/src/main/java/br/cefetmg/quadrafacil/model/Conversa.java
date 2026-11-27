@@ -29,11 +29,18 @@ public class Conversa {
     @Column(nullable = false)
     private String criadoEm;
 
+    @Column(nullable = false)
+    private boolean ocultaUsuario1 = false;
+
+    @Column(nullable = false)
+    private boolean ocultaUsuario2 = false;
+
     @PrePersist
     public void prePersist() {
         if (this.idConversa == null || this.idConversa.isEmpty()) {
             this.idConversa = UUID.randomUUID().toString();
         }
+
         if (this.criadoEm == null || this.criadoEm.isEmpty()) {
             this.criadoEm = LocalDateTime.now().toString();
         }

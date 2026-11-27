@@ -7,6 +7,8 @@ export class MensagemModel {
   tipoMensagem: 'TEXTO' | 'PEDIDO_ALUGUEL';
   solicitacaoId: string;
   statusSolicitacao: 'PENDENTE' | 'ACEITA' | 'RECUSADA' | 'CANCELADA' | '';
+  lida: boolean;
+  excluida: boolean;
 
   constructor() {
     this.idMensagem = '';
@@ -17,5 +19,7 @@ export class MensagemModel {
     this.tipoMensagem = 'TEXTO';
     this.solicitacaoId = '';
     this.statusSolicitacao = '';
+    this.lida = false;
+    this.excluida = false;
   }
 }
