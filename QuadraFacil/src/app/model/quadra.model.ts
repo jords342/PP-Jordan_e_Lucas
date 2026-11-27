@@ -2,6 +2,11 @@ export class QuadraModel {
   idQuadra: string;
   nome: string;
   endereco: string;
+  cep: string;
+  cidade: string;
+  estado: string;
+  bairro: string;
+  complemento: string;
   horaAbertura: number;
   horaFechamento: number;
   precoAluguel: number;
@@ -15,6 +20,11 @@ export class QuadraModel {
     this.idQuadra = '';
     this.nome = '';
     this.endereco = '';
+    this.cep = '';
+    this.cidade = '';
+    this.estado = '';
+    this.bairro = '';
+    this.complemento = '';
     this.horaAbertura = 8;
     this.horaFechamento = 22;
     this.precoAluguel = 0;

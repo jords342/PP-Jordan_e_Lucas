@@ -7,16 +7,95 @@
 
       <!-- Nome -->
       <div class="app-input-wrapper">
-        <ion-input type="text" formControlName="nome" placeholder="Nome da quadra"></ion-input>
+        <ion-input
+          type="text"
+          formControlName="nome"
+          placeholder="Nome da quadra">
+        </ion-input>
       </div>
 
-      <!-- Endereço -->
-      <div class="app-input-wrapper">
-        <ion-input type="text" formControlName="endereco" placeholder="Endereço"></ion-input>
+      <!-- Endereço antigo -->
+      <div class="endereco-antigo" *ngIf="enderecoAntigo && !cepConfirmado">
+        <strong>Endereço anterior:</strong>
+        <p>{{ enderecoAntigo }}</p>
+        <p>Informe o CEP para atualizar a localização da quadra.</p>
       </div>
+
+      <!-- CEP -->
+      <div class="cep-area">
+
+        <div class="cep-linha">
+
+          <div class="app-input-wrapper cep-input">
+            <ion-input
+              type="text"
+              inputmode="numeric"
+              maxlength="9"
+              formControlName="cep"
+              label="CEP"
+              labelPlacement="stacked"
+              placeholder="00000-000">
+            </ion-input>
+          </div>
+
+          <ion-button
+            type="button"
+            class="btn-primario btn-consultar"
+            shape="round"
+            [disabled]="consultandoCep || formGroup.get('cep')?.invalid"
+            (click)="consultarCep()">
+
+            {{ consultandoCep ? 'Buscando...' : 'Consultar' }}
+
+          </ion-button>
+
+        </div>
+
+        <p class="cep-erro" *ngIf="erroCep">
+          {{ erroCep }}
+        </p>
+
+        <div class="localizacao-box" *ngIf="cepConfirmado">
+
+          <ion-icon name="location-outline"></ion-icon>
+
+          <div>
+            <p class="localizacao-cidade">
+              {{ cidade }} - {{ estado }}
+            </p>
+
+            <p class="localizacao-bairro">
+              {{ bairro || 'CEP geral — bairro não informado' }}
+            </p>
+          </div>
+
+        </div>
+
+      </div>
+
+      <!-- Complemento -->
+      <div class="app-input-wrapper">
+
+        <ion-input
+          type="text"
+          formControlName="complemento"
+          label="Complemento do endereço"
+          labelPlacement="stacked"
+          maxlength="200"
+          placeholder="Rua, número, bairro ou referência"
+          [readonly]="!cepConfirmado">
+        </ion-input>
+
+      </div>
+
+      <p class="endereco-preview" *ngIf="cepConfirmado">
+        <strong>Endereço completo:</strong>
+        {{ enderecoCompleto }}
+      </p>
 
       <!-- Esportes -->
       <div class="app-input-wrapper">
+
         <ion-select
           formControlName="esportes"
           label="Esportes disponíveis"
@@ -34,23 +113,38 @@
           </ion-select-option>
 
         </ion-select>
+
       </div>
 
       <!-- Horário de Abertura -->
       <div class="app-input-wrapper">
-        <ion-select formControlName="horaAbertura" placeholder="Horário de abertura" interface="popover">
-          <ion-select-option *ngFor="let h of horasDisponiveis" [value]="h">
+        <ion-select
+          formControlName="horaAbertura"
+          placeholder="Horário de abertura"
+          interface="popover">
+
+          <ion-select-option
+            *ngFor="let h of horasDisponiveis"
+            [value]="h">
             Abertura: {{ h }}h
           </ion-select-option>
+
         </ion-select>
       </div>
 
       <!-- Horário de Fechamento -->
       <div class="app-input-wrapper">
-        <ion-select formControlName="horaFechamento" placeholder="Horário de fechamento" interface="popover">
-          <ion-select-option *ngFor="let h of horasDisponiveis" [value]="h">
+        <ion-select
+          formControlName="horaFechamento"
+          placeholder="Horário de fechamento"
+          interface="popover">
+
+          <ion-select-option
+            *ngFor="let h of horasDisponiveis"
+            [value]="h">
             Fechamento: {{ h }}h
           </ion-select-option>
+
         </ion-select>
       </div>
 
@@ -73,71 +167,121 @@
 
       <!-- Fotos públicas -->
       <div class="fotos-area">
+
         <p class="fotos-titulo">
           Fotos da quadra <span>(mín. 1, máx. 20)</span>
         </p>
 
         <div class="fotos-grid">
+
           <div class="foto-item" *ngFor="let foto of fotos; let i = index">
             <img [src]="foto.imagemBase64" alt="Foto {{ i + 1 }}">
-            <button class="btn-remover" type="button" (click)="removerFotoExistente(i)">✕</button>
+            <button
+              class="btn-remover"
+              type="button"
+              (click)="removerFotoExistente(i)">✕</button>
           </div>
 
           <div class="foto-item" *ngFor="let foto of fotosNovas; let i = index">
             <img [src]="foto" alt="Nova foto {{ i + 1 }}">
-            <button class="btn-remover" type="button" (click)="removerFotoNova(i)">✕</button>
+            <button
+              class="btn-remover"
+              type="button"
+              (click)="removerFotoNova(i)">✕</button>
           </div>
 
-          <div class="foto-adicionar"
+          <div
+            class="foto-adicionar"
             *ngIf="(fotos.length + fotosNovas.length) < 20"
             (click)="selecionarFoto()">
+
             <ion-icon name="camera-outline"></ion-icon>
             <span>Adicionar</span>
+
           </div>
+
         </div>
 
-        <input #fileInput type="file" accept="image/*" multiple hidden (change)="onFileSelected($event)">
+        <input
+          #fileInput
+          type="file"
+          accept="image/*"
+          multiple
+          hidden
+          (change)="onFileSelected($event)">
+
       </div>
 
       <!-- Documentos -->
       <div class="fotos-area">
+
         <p class="fotos-titulo">
-          Documentos da quadra <span>(mín. 1, máx. 5 — só o moderador vê)</span>
+          Documentos da quadra
+          <span>(mín. 1, máx. 5 — só o moderador vê)</span>
         </p>
 
         <div class="fotos-grid">
+
           <div class="foto-item" *ngFor="let doc of documentos; let i = index">
             <img [src]="doc.imagemBase64" alt="Documento {{ i + 1 }}">
-            <button class="btn-remover" type="button" (click)="removerDocumentoExistente(i)">✕</button>
+            <button
+              class="btn-remover"
+              type="button"
+              (click)="removerDocumentoExistente(i)">✕</button>
           </div>
 
           <div class="foto-item" *ngFor="let doc of documentosNovos; let i = index">
             <img [src]="doc" alt="Novo documento {{ i + 1 }}">
-            <button class="btn-remover" type="button" (click)="removerDocumentoNovo(i)">✕</button>
+            <button
+              class="btn-remover"
+              type="button"
+              (click)="removerDocumentoNovo(i)">✕</button>
           </div>
 
-          <div class="foto-adicionar"
+          <div
+            class="foto-adicionar"
             *ngIf="(documentos.length + documentosNovos.length) < 5"
             (click)="selecionarDocumento()">
+
             <ion-icon name="document-attach-outline"></ion-icon>
             <span>Adicionar</span>
+
           </div>
+
         </div>
 
-        <input #docInput type="file" accept="image/*" multiple hidden (change)="onDocSelected($event)">
+        <input
+          #docInput
+          type="file"
+          accept="image/*"
+          multiple
+          hidden
+          (change)="onDocSelected($event)">
+
       </div>
 
       <div class="botoes">
-        <ion-button class="btn-secundario" shape="round" (click)="voltar()">
+
+        <ion-button
+          class="btn-secundario"
+          shape="round"
+          type="button"
+          (click)="voltar()">
           Cancelar
         </ion-button>
 
-        <ion-button class="btn-primario" shape="round" type="submit"
+        <ion-button
+          class="btn-primario"
+          shape="round"
+          type="submit"
           [disabled]="!formGroup.valid
+            || !cepConfirmado
+            || consultandoCep
             || (fotos.length + fotosNovas.length) === 0
             || (documentos.length + documentosNovos.length) === 0">
           Salvar
         </ion-button>
+
       </div>
 
     </form>

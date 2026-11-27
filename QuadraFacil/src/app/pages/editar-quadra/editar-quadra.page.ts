@@ -1,6 +1,8 @@
 import { Component, ViewChild, ElementRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
+import {
+  FormBuilder, FormGroup, Validators, ReactiveFormsModule
+} from '@angular/forms';
 import {
   IonContent, IonInput, IonButton, IonIcon,
   IonSelect, IonSelectOption, ToastController
@@ -8,13 +10,16 @@ import {
 import { NavController } from '@ionic/angular';
 import { ActivatedRoute } from '@angular/router';
 import { addIcons } from 'ionicons';
-import { cameraOutline, documentAttachOutline } from 'ionicons/icons';
+import {
+  cameraOutline, documentAttachOutline, locationOutline
+} from 'ionicons/icons';
 import { forkJoin, Observable, of } from 'rxjs';
 
 import { QuadraModel } from 'src/app/model/quadra.model';
 import { QuadraService } from 'src/app/services/quadra.service';
 import { FotoQuadraModel } from 'src/app/model/foto-quadra.model';
 import { FotoQuadraService } from 'src/app/services/foto-quadra.service';
+import { CepService } from 'src/app/services/cep.service';
 
 @Component({
   selector: 'app-editar-quadra',
@@ -23,7 +28,8 @@ import { FotoQuadraService } from 'src/app/services/foto-quadra.service';
   standalone: true,
   imports: [
     IonContent, IonInput, IonButton, IonIcon,
-    IonSelect, IonSelectOption, CommonModule, ReactiveFormsModule
+    IonSelect, IonSelectOption, CommonModule,
+    ReactiveFormsModule
   ]
 })
 export class EditarQuadraPage {
@@ -40,7 +46,18 @@ export class EditarQuadraPage {
   fotosNovas: string[] = [];
   documentosNovos: string[] = [];
 
-  horasDisponiveis: number[] = Array.from({ length: 24 }, (_, i) => i);
+  consultandoCep = false;
+  cepValidado = '';
+  cidade = '';
+  estado = '';
+  bairro = '';
+  logradouro = '';
+  erroCep = '';
+  enderecoAntigo = '';
+
+  horasDisponiveis: number[] = Array.from(
+    { length: 24 }, (_, i) => i
+  );
 
   esportesDisponiveis: string[] = [
     'Futebol',
@@ -61,13 +78,29 @@ export class EditarQuadraPage {
     private navController: NavController,
     private route: ActivatedRoute,
     private quadraService: QuadraService,
-    private fotoQuadraService: FotoQuadraService
+    private fotoQuadraService: FotoQuadraService,
+    private cepService: CepService
   ) {
-    addIcons({ cameraOutline, documentAttachOutline });
+    addIcons({
+      cameraOutline,
+      documentAttachOutline,
+      locationOutline
+    });
 
     this.formGroup = this.formBuilder.group({
-      nome: ['', Validators.compose([Validators.required, Validators.minLength(3)])],
-      endereco: ['', Validators.compose([Validators.required, Validators.minLength(5)])],
+      nome: ['', [
+        Validators.required,
+        Validators.minLength(3)
+      ]],
+      cep: ['', [
+        Validators.required,
+        Validators.pattern(/^\d{5}-?\d{3}$/)
+      ]],
+      complemento: ['', [
+        Validators.required,
+        Validators.minLength(3),
+        Validators.maxLength(200)
+      ]],
       horaAbertura: [8, Validators.required],
       horaFechamento: [22, Validators.required],
       precoAluguel: [0, [
@@ -77,29 +110,150 @@ export class EditarQuadraPage {
       ]],
       esportes: [[], Validators.required]
     });
+
+    this.formGroup.get('cep')?.valueChanges.subscribe(valor => {
+      if (this.cepService.normalizarCep(valor) !== this.cepValidado) {
+        this.limparLocalizacao();
+      }
+    });
   }
 
   ionViewWillEnter() {
+
     const id = this.route.snapshot.paramMap.get('id');
+
     if (!id) return;
+
+    this.limparLocalizacao();
+    this.enderecoAntigo = '';
+    this.fotosNovas = [];
+    this.documentosNovos = [];
 
     this.quadraService.buscarPorId(id).subscribe({
       next: (quadra) => {
+
         this.quadra = quadra;
+
+        if (
+          quadra.cep &&
+          quadra.cidade &&
+          quadra.estado &&
+          this.cepService.normalizarCep(quadra.cep).length === 8
+        ) {
+
+          this.cepValidado = this.cepService.normalizarCep(quadra.cep);
+          this.cidade = quadra.cidade;
+          this.estado = quadra.estado;
+          this.bairro = quadra.bairro || '';
+
+        } else {
+
+          this.enderecoAntigo = quadra.endereco || '';
+
+        }
+
         this.formGroup.patchValue({
           nome: quadra.nome,
-          endereco: quadra.endereco,
+          cep: quadra.cep || '',
+          complemento: quadra.complemento || '',
           horaAbertura: quadra.horaAbertura ?? 8,
           horaFechamento: quadra.horaFechamento ?? 22,
           precoAluguel: quadra.precoAluguel ?? 0,
           esportes: quadra.esportes ?? []
         });
-      }
+      },
+      error: () => this.exibirMensagem('Erro ao carregar quadra.')
     });
 
     this.carregarFotos(id);
     this.carregarDocumentos(id);
   }
+
+  // ===== CEP =====
+
+  limparLocalizacao() {
+    this.cepValidado = '';
+    this.cidade = '';
+    this.estado = '';
+    this.bairro = '';
+    this.logradouro = '';
+    this.erroCep = '';
+  }
+
+  get cepConfirmado(): boolean {
+    return !!this.cepValidado &&
+      this.cepService.normalizarCep(this.formGroup.value.cep) ===
+      this.cepValidado;
+  }
+
+  consultarCep() {
+
+    if (this.consultandoCep) return;
+
+    if (this.formGroup.get('cep')?.invalid) {
+      this.erroCep = 'Informe um CEP válido de 8 dígitos.';
+      return;
+    }
+
+    const cep = this.cepService.normalizarCep(
+      this.formGroup.value.cep
+    );
+
+    const complementoAnterior = this.formGroup.value.complemento;
+    const mesmoCep = cep === this.cepValidado;
+
+    this.limparLocalizacao();
+    this.consultandoCep = true;
+
+    this.cepService.consultar(cep).subscribe({
+      next: (resposta) => {
+
+        this.consultandoCep = false;
+
+        if (
+          this.cepService.normalizarCep(this.formGroup.value.cep)
+          !== cep
+        ) return;
+
+        this.cepValidado = cep;
+        this.cidade = resposta.localidade;
+        this.estado = resposta.uf;
+        this.bairro = resposta.bairro || '';
+        this.logradouro = resposta.logradouro || '';
+
+        this.formGroup.patchValue({
+          cep: resposta.cep,
+          complemento: mesmoCep
+            ? complementoAnterior
+            : this.logradouro
+        });
+      },
+      error: () => {
+        this.consultandoCep = false;
+
+        if (
+          this.cepService.normalizarCep(this.formGroup.value.cep)
+          === cep
+        ) {
+          this.erroCep = 'CEP não encontrado ou serviço indisponível.';
+        }
+      }
+    });
+  }
+
+  get enderecoCompleto(): string {
+
+    if (!this.cepConfirmado) return '';
+
+    return this.cepService.montarEndereco(
+      this.formGroup.value.complemento,
+      this.bairro,
+      this.cidade,
+      this.estado
+    );
+  }
+
+  // ===== Carregar fotos e documentos =====
 
   carregarFotos(quadraId: string) {
     this.fotoQuadraService.listarPorQuadra(quadraId, 'FOTO').subscribe({
@@ -117,6 +271,7 @@ export class EditarQuadraPage {
 
   removerFotoExistente(index: number) {
     const foto = this.fotos[index];
+
     if (!foto) return;
 
     this.fotoQuadraService.excluir(foto.idFoto).subscribe({
@@ -129,6 +284,7 @@ export class EditarQuadraPage {
 
   removerDocumentoExistente(index: number) {
     const doc = this.documentos[index];
+
     if (!doc) return;
 
     this.fotoQuadraService.excluir(doc.idFoto).subscribe({
@@ -190,7 +346,13 @@ export class EditarQuadraPage {
   // ===== Salvar =====
 
   salvar() {
-    if (!this.formGroup.valid) return;
+
+    if (!this.formGroup.valid || !this.cepConfirmado) return;
+
+    if (this.enderecoCompleto.length > 400) {
+      this.exibirMensagem('Endereço muito longo.');
+      return;
+    }
 
     const totalFotos = this.fotos.length + this.fotosNovas.length;
     const totalDocs = this.documentos.length + this.documentosNovos.length;
@@ -205,9 +367,15 @@ export class EditarQuadraPage {
       return;
     }
 
-    // 1. Atualiza os dados da quadra
     this.quadra.nome = this.formGroup.value.nome;
-    this.quadra.endereco = this.formGroup.value.endereco;
+
+    this.quadra.cep = this.formGroup.value.cep;
+    this.quadra.cidade = this.cidade;
+    this.quadra.estado = this.estado;
+    this.quadra.bairro = this.bairro;
+    this.quadra.complemento = this.formGroup.value.complemento.trim();
+    this.quadra.endereco = this.enderecoCompleto;
+
     this.quadra.horaAbertura = this.formGroup.value.horaAbertura;
     this.quadra.horaFechamento = this.formGroup.value.horaFechamento;
     this.quadra.precoAluguel = Number(this.formGroup.value.precoAluguel);
@@ -215,7 +383,7 @@ export class EditarQuadraPage {
 
     this.quadraService.alterar(this.quadra).subscribe({
       next: () => {
-        // 2. Sobe as novas fotos e documentos
+
         const uploads: Observable<FotoQuadraModel>[] = [];
 
         this.fotosNovas.forEach(base64 => {
@@ -234,14 +402,20 @@ export class EditarQuadraPage {
           uploads.push(this.fotoQuadraService.salvar(doc));
         });
 
-        const upload$ = uploads.length > 0 ? forkJoin(uploads) : of([]);
+        const upload$ = uploads.length > 0
+          ? forkJoin(uploads)
+          : of([]);
 
         upload$.subscribe({
           next: () => {
             this.exibirMensagem('Quadra atualizada com sucesso!');
-            this.navController.navigateBack(`/app/quadra/${this.quadra.idQuadra}`);
+            this.navController.navigateBack(
+              `/app/quadra/${this.quadra.idQuadra}`
+            );
           },
-          error: () => this.exibirMensagem('Erro ao enviar novas fotos/documentos.')
+          error: () => this.exibirMensagem(
+            'Erro ao enviar novas fotos/documentos.'
+          )
         });
       },
       error: () => this.exibirMensagem('Erro ao atualizar quadra.')
@@ -249,7 +423,9 @@ export class EditarQuadraPage {
   }
 
   voltar() {
-    this.navController.navigateBack(`/app/quadra/${this.quadra.idQuadra}`);
+    this.navController.navigateBack(
+      `/app/quadra/${this.quadra.idQuadra}`
+    );
   }
 
   async exibirMensagem(texto: string) {

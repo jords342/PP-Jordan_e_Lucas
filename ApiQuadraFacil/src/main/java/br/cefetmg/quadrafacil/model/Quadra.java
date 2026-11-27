@@ -31,8 +31,23 @@ public class Quadra {
     @Column(length = 100, nullable = false)
     private String nome;
 
-    @Column(length = 150, nullable = false)
+    @Column(length = 400, nullable = false)
     private String endereco;
+
+    @Column(length = 9)
+    private String cep;
+
+    @Column(length = 100)
+    private String cidade;
+
+    @Column(length = 2)
+    private String estado;
+
+    @Column(length = 150)
+    private String bairro;
+
+    @Column(length = 200)
+    private String complemento;
 
     @Column(nullable = false)
     private Integer horaAbertura;
