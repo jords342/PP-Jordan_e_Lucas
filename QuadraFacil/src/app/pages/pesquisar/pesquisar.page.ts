@@ -8,14 +8,19 @@ import {
 import { NavController } from '@ionic/angular';
 import { addIcons } from 'ionicons';
 import {
-  imageOutline, locationOutline,
-  star, closeCircleOutline
+  imageOutline,
+  locationOutline,
+  star,
+  closeCircleOutline
 } from 'ionicons/icons';
 
 import { QuadraModel } from 'src/app/model/quadra.model';
+import { UsuarioModel } from 'src/app/model/usuario.model';
+
 import { QuadraService } from 'src/app/services/quadra.service';
 import { FotoQuadraService } from 'src/app/services/foto-quadra.service';
 import { AvaliacaoService } from 'src/app/services/avaliacao.service';
+import { UsuarioService } from 'src/app/services/usuario.service';
 
 @Component({
   selector: 'app-pesquisar',
@@ -30,6 +35,8 @@ import { AvaliacaoService } from 'src/app/services/avaliacao.service';
 })
 export class PesquisarPage {
 
+  usuario: UsuarioModel = new UsuarioModel();
+
   todasQuadras: QuadraModel[] = [];
   quadrasFiltradas: QuadraModel[] = [];
 
@@ -37,8 +44,12 @@ export class PesquisarPage {
   medias: { [quadraId: string]: number } = {};
   quantidadesAvaliacoes: { [quadraId: string]: number } = {};
 
+  carregando = false;
+  erroCarregamento = false;
+
   termoBusca: string = '';
   esporteSelecionado: string = 'TODOS';
+  localizacaoSelecionada: string = 'TODAS';
   ordenacao: string = 'PADRAO';
 
   esportesDisponiveis: string[] = [
@@ -58,6 +69,7 @@ export class PesquisarPage {
     private quadraService: QuadraService,
     private fotoQuadraService: FotoQuadraService,
     private avaliacaoService: AvaliacaoService,
+    private usuarioService: UsuarioService,
     private navController: NavController
   ) {
     addIcons({
@@ -69,12 +81,78 @@ export class PesquisarPage {
   }
 
   ionViewWillEnter() {
+
+    this.usuario = this.usuarioService.obterSessao();
+
+    if (!this.possuiLocalizacao) {
+      this.localizacaoSelecionada = 'TODAS';
+    }
+
     this.carregarQuadras();
   }
 
+  // ===== Localização =====
+
+  get possuiLocalizacao(): boolean {
+
+    return !!(
+      this.usuario.cep &&
+      this.usuario.cidade &&
+      this.usuario.estado
+    );
+  }
+
+  normalizar(texto: string): string {
+
+    return (texto || '')
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase()
+      .trim();
+  }
+
+  correspondeLocalizacao(quadra: QuadraModel): boolean {
+
+    if (this.localizacaoSelecionada === 'TODAS') {
+      return true;
+    }
+
+    if (!this.possuiLocalizacao) {
+      return false;
+    }
+
+    const mesmoEstado =
+      this.normalizar(quadra.estado) ===
+      this.normalizar(this.usuario.estado);
+
+    const mesmaCidade =
+      this.normalizar(quadra.cidade) ===
+      this.normalizar(this.usuario.cidade);
+
+    if (this.localizacaoSelecionada === 'CIDADE') {
+      return mesmaCidade && mesmoEstado;
+    }
+
+    if (this.localizacaoSelecionada === 'ESTADO') {
+      return mesmoEstado;
+    }
+
+    return true;
+  }
+
+  irParaPerfil() {
+    this.navController.navigateForward('/app/meu-perfil');
+  }
+
+  // ===== Carregar quadras =====
+
   carregarQuadras() {
 
+    this.carregando = true;
+    this.erroCarregamento = false;
+
     this.quadraService.listarAtivas().subscribe({
+
       next: (quadras) => {
 
         this.todasQuadras = quadras;
@@ -82,68 +160,114 @@ export class PesquisarPage {
         this.medias = {};
         this.quantidadesAvaliacoes = {};
 
+        this.carregando = false;
+
         this.filtrarQuadras();
 
         quadras.forEach(quadra => {
 
           const id = quadra.idQuadra;
 
-          // Carrega a foto principal
-          this.fotoQuadraService.listarPorQuadra(id, 'FOTO').subscribe({
-            next: (fotos) => {
-              if (fotos && fotos.length > 0) {
-                this.fotos[id] = fotos[0].imagemBase64;
-              }
-            }
-          });
+          // Foto principal
 
-          // Carrega a média de avaliações
-          this.avaliacaoService.listarPorQuadra(id).subscribe({
-            next: (avaliacoes) => {
+          this.fotoQuadraService
+            .listarPorQuadra(id, 'FOTO')
+            .subscribe({
 
-              this.quantidadesAvaliacoes[id] = avaliacoes.length;
+              next: (fotos) => {
 
-              this.medias[id] = avaliacoes.length > 0
-                ? avaliacoes.reduce((soma, a) => soma + a.nota, 0) / avaliacoes.length
-                : 0;
+                if (fotos && fotos.length > 0) {
+                  this.fotos[id] = fotos[0].imagemBase64;
+                }
 
-              if (this.ordenacao === 'AVALIACAO') {
-                this.filtrarQuadras();
-              }
+              },
 
-            }
-          });
+              error: () => {}
+
+            });
+
+          // Avaliações
+
+          this.avaliacaoService
+            .listarPorQuadra(id)
+            .subscribe({
+
+              next: (avaliacoes) => {
+
+                this.quantidadesAvaliacoes[id] =
+                  avaliacoes.length;
+
+                this.medias[id] = avaliacoes.length > 0
+                  ? avaliacoes.reduce(
+                      (soma, a) => soma + a.nota, 0
+                    ) / avaliacoes.length
+                  : 0;
+
+                if (this.ordenacao === 'AVALIACAO') {
+                  this.filtrarQuadras();
+                }
+
+              },
+
+              error: () => {}
+
+            });
 
         });
 
+      },
+
+      error: () => {
+
+        this.carregando = false;
+        this.erroCarregamento = true;
+
+        this.todasQuadras = [];
+        this.quadrasFiltradas = [];
+
       }
+
     });
   }
 
+  // ===== Filtros =====
+
   filtrarQuadras() {
 
-    const termo = (this.termoBusca || '').toLowerCase().trim();
+    const termo = this.normalizar(this.termoBusca);
 
-    // Pesquisa por nome, endereço e esporte
     this.quadrasFiltradas = this.todasQuadras.filter(q => {
+
+      // Pesquisa textual
 
       const correspondeTexto =
         !termo ||
-        (q.nome || '').toLowerCase().includes(termo) ||
-        (q.endereco || '').toLowerCase().includes(termo);
+        this.normalizar(q.nome).includes(termo) ||
+        this.normalizar(q.endereco).includes(termo);
+
+      // Categoria esportiva
 
       const correspondeEsporte =
         this.esporteSelecionado === 'TODOS' ||
         (q.esportes || []).includes(this.esporteSelecionado);
 
-      return correspondeTexto && correspondeEsporte;
+      // Localização
+
+      const correspondeLocal =
+        this.correspondeLocalizacao(q);
+
+      return correspondeTexto &&
+        correspondeEsporte &&
+        correspondeLocal;
 
     });
 
     // Ordenação
+
     switch (this.ordenacao) {
 
       case 'AVALIACAO':
+
         this.quadrasFiltradas.sort((a, b) =>
           (this.medias[b.idQuadra] || 0) -
           (this.medias[a.idQuadra] || 0)
@@ -151,26 +275,34 @@ export class PesquisarPage {
           (this.quantidadesAvaliacoes[b.idQuadra] || 0) -
           (this.quantidadesAvaliacoes[a.idQuadra] || 0)
         );
+
         break;
 
       case 'MENOR_PRECO':
+
         this.quadrasFiltradas.sort((a, b) =>
-          a.precoAluguel - b.precoAluguel
+          Number(a.precoAluguel ?? 0) -
+          Number(b.precoAluguel ?? 0)
         );
+
         break;
 
       case 'MAIOR_PRECO':
-        this.quadrasFiltradas.sort((a, b) =>
-          b.precoAluguel - a.precoAluguel
-        );
-        break;
 
+        this.quadrasFiltradas.sort((a, b) =>
+          Number(b.precoAluguel ?? 0) -
+          Number(a.precoAluguel ?? 0)
+        );
+
+        break;
     }
   }
 
   limparFiltros() {
+
     this.termoBusca = '';
     this.esporteSelecionado = 'TODOS';
+    this.localizacaoSelecionada = 'TODAS';
     this.ordenacao = 'PADRAO';
 
     this.filtrarQuadras();

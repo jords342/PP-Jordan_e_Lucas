@@ -4,6 +4,55 @@
   margin: 0 auto;
 }
 
+/* Localização do usuário */
+
+.localizacao-usuario {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px;
+  margin-bottom: 16px;
+  border: 1px solid var(--app-card-border);
+  border-radius: 14px;
+  background: var(--app-card-bg);
+
+  > ion-icon {
+    font-size: 24px;
+    color: var(--app-text-title);
+    flex-shrink: 0;
+  }
+}
+
+.localizacao-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.localizacao-titulo {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--app-text-muted);
+  margin: 0 0 4px;
+}
+
+.localizacao-texto {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--app-text-title);
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.btn-localizacao {
+  --color: var(--app-text-title);
+  font-size: 12px;
+  text-transform: none;
+  flex-shrink: 0;
+  margin: 0;
+}
+
+/* Filtros */
+
 .filtros-rodape {
   display: flex;
   align-items: center;
@@ -25,6 +74,8 @@
   margin: 0;
 }
 
+/* Avaliações */
+
 .card-avaliacao {
   display: flex;
   align-items: center;
@@ -40,11 +91,19 @@
   }
 }
 
+.quantidade-avaliacoes {
+  font-size: 12px;
+  color: var(--app-text-muted);
+  font-weight: 400;
+}
+
 .card-sem-avaliacao {
   font-size: 12px;
   color: var(--app-text-muted);
   margin: 4px 0;
 }
+
+/* Esportes */
 
 .card-esportes {
   display: flex;
@@ -63,6 +122,8 @@
   font-weight: 600;
 }
 
+/* Preço */
+
 .card-preco {
   color: var(--app-text-title);
   font-size: 17px;
@@ -74,4 +135,8 @@
     font-weight: 500;
     color: var(--app-text-muted);
   }
+}
+
+.gratuito {
+  color: #27ae60;
 }

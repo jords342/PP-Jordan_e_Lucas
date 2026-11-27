@@ -4,31 +4,158 @@
     <p class="titulo">Meu Perfil</p>
     <p class="subtitulo">Gerencie suas informações pessoais.</p>
 
+    <!-- Foto de perfil -->
+
     <div class="foto-perfil-area">
+
       <div class="foto-wrapper" (click)="selecionarFoto()">
-        <img *ngIf="fotoPerfilPreview" [src]="fotoPerfilPreview" alt="Foto de perfil">
-        <ion-icon *ngIf="!fotoPerfilPreview" name="person-circle-outline"></ion-icon>
+
+        <img
+          *ngIf="fotoPerfilPreview"
+          [src]="fotoPerfilPreview"
+          alt="Foto de perfil">
+
+        <ion-icon
+          *ngIf="!fotoPerfilPreview"
+          name="person-circle-outline">
+        </ion-icon>
+
         <div class="badge-camera">
           <ion-icon name="camera-outline"></ion-icon>
         </div>
+
       </div>
-      <input #fileInput type="file" accept="image/*" hidden (change)="onFileSelected($event)">
+
+      <input
+        #fileInput
+        type="file"
+        accept="image/*"
+        hidden
+        (change)="onFileSelected($event)">
+
     </div>
 
     <form [formGroup]="formGroup" (ngSubmit)="salvar()">
 
-      <div class="app-input-wrapper">
-        <ion-input type="text" formControlName="nomeUsuario" placeholder="Nome de usuário"></ion-input>
-      </div>
+      <!-- Nome -->
 
       <div class="app-input-wrapper">
-        <ion-input type="email" formControlName="email" placeholder="E-mail"></ion-input>
+        <ion-input
+          type="text"
+          formControlName="nomeUsuario"
+          placeholder="Nome de usuário">
+        </ion-input>
       </div>
 
-      <p class="link-alterar-senha" (click)="irParaEsqueceuSenha()">Alterar senha</p>
+      <!-- Email -->
 
-      <ion-button expand="block" shape="round" class="btn-primario" type="submit" [disabled]="!formGroup.valid">
-        Salvar Alterações
+      <div class="app-input-wrapper">
+        <ion-input
+          type="email"
+          formControlName="email"
+          placeholder="E-mail">
+        </ion-input>
+      </div>
+
+      <!-- Localização -->
+
+      <div class="localizacao-area">
+
+        <p class="secao-titulo">Minha localização</p>
+
+        <p class="secao-descricao">
+          Informe seu CEP para encontrar quadras na sua cidade
+          ou no seu estado.
+        </p>
+
+        <div class="cep-linha">
+
+          <div class="app-input-wrapper cep-input">
+
+            <ion-input
+              type="text"
+              inputmode="numeric"
+              maxlength="9"
+              formControlName="cep"
+              label="CEP (opcional)"
+              labelPlacement="stacked"
+              placeholder="00000-000">
+            </ion-input>
+
+          </div>
+
+          <ion-button
+            type="button"
+            class="btn-primario btn-consultar"
+            shape="round"
+            [disabled]="consultandoCep
+              || !formGroup.value.cep
+              || formGroup.get('cep')?.invalid"
+            (click)="consultarCep()">
+
+            {{ consultandoCep ? 'Buscando...' : 'Consultar' }}
+
+          </ion-button>
+
+        </div>
+
+        <p class="cep-erro" *ngIf="erroCep">
+          {{ erroCep }}
+        </p>
+
+        <div class="localizacao-box" *ngIf="cepConfirmado">
+
+          <ion-icon name="location-outline"></ion-icon>
+
+          <div class="localizacao-info">
+
+            <p class="localizacao-cidade">
+              {{ cidade }} - {{ estado }}
+            </p>
+
+            <p class="localizacao-status">
+              Localização identificada
+            </p>
+
+          </div>
+
+        </div>
+
+        <ion-button
+          *ngIf="formGroup.value.cep"
+          type="button"
+          fill="clear"
+          size="small"
+          class="btn-remover-localizacao"
+          (click)="removerLocalizacao()">
+
+          Remover localização
+
+        </ion-button>
+
+      </div>
+
+      <!-- Alterar senha -->
+
+      <p
+        class="link-alterar-senha"
+        (click)="irParaEsqueceuSenha()">
+
+        Alterar senha
+
+      </p>
+
+      <!-- Salvar -->
+
+      <ion-button
+        expand="block"
+        shape="round"
+        class="btn-primario"
+        type="submit"
+        [disabled]="!podeSalvar">
+
+        {{ salvando ? 'Salvando...' : 'Salvar Alterações' }}
+
       </ion-button>
 
     </form>
