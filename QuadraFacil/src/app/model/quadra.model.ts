@@ -5,6 +5,7 @@ export class QuadraModel {
   horaAbertura: number;
   horaFechamento: number;
   precoAluguel: number;
+  esportes: string[];
   tipoAcesso: 'PUBLICO' | 'PRIVADO';
   situacao: 'PENDENTE' | 'ATIVA' | 'INATIVA';
   proprietarioId: string;
@@ -17,6 +18,7 @@ export class QuadraModel {
     this.horaAbertura = 8;
     this.horaFechamento = 22;
     this.precoAluguel = 0;
+    this.esportes = [];
     this.tipoAcesso = 'PUBLICO';
     this.situacao = 'ATIVA';
     this.proprietarioId = '';

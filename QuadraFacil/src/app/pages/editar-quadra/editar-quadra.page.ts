@@ -34,15 +34,26 @@ export class EditarQuadraPage {
   quadra: QuadraModel = new QuadraModel();
   formGroup: FormGroup;
 
-  // Fotos que já existem no banco
   fotos: FotoQuadraModel[] = [];
   documentos: FotoQuadraModel[] = [];
 
-  // Fotos novas (base64) que ainda não foram salvas
   fotosNovas: string[] = [];
   documentosNovos: string[] = [];
 
   horasDisponiveis: number[] = Array.from({ length: 24 }, (_, i) => i);
+
+  esportesDisponiveis: string[] = [
+    'Futebol',
+    'Futsal',
+    'Vôlei',
+    'Basquete',
+    'Handebol',
+    'Tênis',
+    'Beach Tennis',
+    'Peteca',
+    'Futevôlei',
+    'Outros'
+  ];
 
   constructor(
     private formBuilder: FormBuilder,
@@ -58,7 +69,13 @@ export class EditarQuadraPage {
       nome: ['', Validators.compose([Validators.required, Validators.minLength(3)])],
       endereco: ['', Validators.compose([Validators.required, Validators.minLength(5)])],
       horaAbertura: [8, Validators.required],
-      horaFechamento: [22, Validators.required]
+      horaFechamento: [22, Validators.required],
+      precoAluguel: [0, [
+        Validators.required,
+        Validators.min(0),
+        Validators.max(999999.99)
+      ]],
+      esportes: [[], Validators.required]
     });
   }
 
@@ -73,7 +90,9 @@ export class EditarQuadraPage {
           nome: quadra.nome,
           endereco: quadra.endereco,
           horaAbertura: quadra.horaAbertura ?? 8,
-          horaFechamento: quadra.horaFechamento ?? 22
+          horaFechamento: quadra.horaFechamento ?? 22,
+          precoAluguel: quadra.precoAluguel ?? 0,
+          esportes: quadra.esportes ?? []
         });
       }
     });
@@ -180,6 +199,7 @@ export class EditarQuadraPage {
       this.exibirMensagem('A quadra precisa ter pelo menos uma foto.');
       return;
     }
+
     if (totalDocs === 0) {
       this.exibirMensagem('A quadra precisa ter pelo menos um documento.');
       return;
@@ -190,6 +210,8 @@ export class EditarQuadraPage {
     this.quadra.endereco = this.formGroup.value.endereco;
     this.quadra.horaAbertura = this.formGroup.value.horaAbertura;
     this.quadra.horaFechamento = this.formGroup.value.horaFechamento;
+    this.quadra.precoAluguel = Number(this.formGroup.value.precoAluguel);
+    this.quadra.esportes = this.formGroup.value.esportes;
 
     this.quadraService.alterar(this.quadra).subscribe({
       next: () => {
@@ -231,7 +253,10 @@ export class EditarQuadraPage {
   }
 
   async exibirMensagem(texto: string) {
-    const toast = await this.toastController.create({ message: texto, duration: 2000 });
+    const toast = await this.toastController.create({
+      message: texto,
+      duration: 2000
+    });
     toast.present();
   }
 }

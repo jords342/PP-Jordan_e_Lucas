@@ -1,6 +1,8 @@
 package br.cefetmg.quadrafacil.model;
 
 import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.List;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -8,6 +10,11 @@ import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.Id;
 import jakarta.persistence.PrePersist;
+import jakarta.persistence.ElementCollection;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.CollectionTable;
+import jakarta.persistence.JoinColumn;
+
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -28,13 +35,21 @@ public class Quadra {
     private String endereco;
 
     @Column(nullable = false)
-    private Integer horaAbertura; // 0 a 23
+    private Integer horaAbertura;
 
     @Column(nullable = false)
-    private Integer horaFechamento; // 0 a 23
+    private Integer horaFechamento;
 
     @Column(nullable = false, precision = 8, scale = 2)
     private BigDecimal precoAluguel;
+
+    @ElementCollection(fetch = FetchType.EAGER)
+    @CollectionTable(
+        name = "quadra_esportes",
+        joinColumns = @JoinColumn(name = "quadra_id")
+    )
+    @Column(name = "esporte", length = 50)
+    private List<String> esportes = new ArrayList<>();
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
@@ -63,6 +78,9 @@ public class Quadra {
         }
         if (this.horaFechamento == null) {
             this.horaFechamento = 23;
+        }
+        if (this.esportes == null) {
+            this.esportes = new ArrayList<>();
         }
     }
 

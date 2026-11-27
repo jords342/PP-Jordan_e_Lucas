@@ -38,6 +38,19 @@ export class CriarQuadraPage {
 
   horasDisponiveis: number[] = Array.from({ length: 24 }, (_, i) => i);
 
+  esportesDisponiveis: string[] = [
+    'Futebol',
+    'Futsal',
+    'Vôlei',
+    'Basquete',
+    'Handebol',
+    'Tênis',
+    'Beach Tennis',
+    'Peteca',
+    'Futevôlei',
+    'Outros'
+  ];
+
   constructor(
     private formBuilder: FormBuilder,
     private toastController: ToastController,
@@ -52,7 +65,13 @@ export class CriarQuadraPage {
       nome: ['', Validators.compose([Validators.required, Validators.minLength(3)])],
       endereco: ['', Validators.compose([Validators.required, Validators.minLength(5)])],
       horaAbertura: [8, Validators.required],
-      horaFechamento: [22, Validators.required]
+      horaFechamento: [22, Validators.required],
+      precoAluguel: [0, [
+        Validators.required,
+        Validators.min(0),
+        Validators.max(999999.99)
+      ]],
+      esportes: [[], Validators.required]
     });
   }
 
@@ -107,10 +126,13 @@ export class CriarQuadraPage {
   // ===== Criar =====
 
   criar() {
+    if (!this.formGroup.valid) return;
+
     if (this.fotos.length === 0) {
       this.exibirMensagem('Adicione pelo menos uma foto da quadra.');
       return;
     }
+
     if (this.documentos.length === 0) {
       this.exibirMensagem('Adicione pelo menos um documento.');
       return;
@@ -123,7 +145,8 @@ export class CriarQuadraPage {
     quadra.endereco = this.formGroup.value.endereco;
     quadra.horaAbertura = this.formGroup.value.horaAbertura;
     quadra.horaFechamento = this.formGroup.value.horaFechamento;
-    quadra.precoAluguel = 0;
+    quadra.precoAluguel = Number(this.formGroup.value.precoAluguel);
+    quadra.esportes = this.formGroup.value.esportes;
     quadra.tipoAcesso = 'PUBLICO';
     quadra.situacao = 'PENDENTE';
     quadra.proprietarioId = usuario.idUsuario;
@@ -165,7 +188,10 @@ export class CriarQuadraPage {
   }
 
   async exibirMensagem(texto: string) {
-    const toast = await this.toastController.create({ message: texto, duration: 2000 });
+    const toast = await this.toastController.create({
+      message: texto,
+      duration: 2000
+    });
     toast.present();
   }
 }
