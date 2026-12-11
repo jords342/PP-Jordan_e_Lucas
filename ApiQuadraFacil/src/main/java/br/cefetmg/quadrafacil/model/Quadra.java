@@ -59,12 +59,13 @@ public class Quadra {
     private BigDecimal precoAluguel;
 
     @ElementCollection(fetch = FetchType.EAGER)
-    @CollectionTable(
-        name = "quadra_esportes",
-        joinColumns = @JoinColumn(name = "quadra_id")
-    )
+    @CollectionTable(name = "quadra_esportes", joinColumns = @JoinColumn(name = "quadra_id"))
     @Column(name = "esporte", length = 50)
     private List<String> esportes = new ArrayList<>();
+
+    @ElementCollection(fetch = FetchType.EAGER)
+    @CollectionTable(name = "equipamento", joinColumns = @JoinColumn(name = "quadra_id"))
+    private List<Equipamento> equipamentos = new ArrayList<>();
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
@@ -96,6 +97,9 @@ public class Quadra {
         }
         if (this.esportes == null) {
             this.esportes = new ArrayList<>();
+        }
+        if (this.equipamentos == null) {
+            this.equipamentos = new ArrayList<>();
         }
     }
 

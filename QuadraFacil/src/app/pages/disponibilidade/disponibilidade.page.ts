@@ -7,6 +7,7 @@ import { NavController } from '@ionic/angular';
 import { addIcons } from 'ionicons';
 import { calendarOutline } from 'ionicons/icons';
 
+import { EquipamentoModel } from 'src/app/model/equipamento.model';
 import { QuadraModel } from 'src/app/model/quadra.model';
 import { QuadraService } from 'src/app/services/quadra.service';
 import { DisponibilidadeModel } from 'src/app/model/disponibilidade.model';
@@ -39,6 +40,38 @@ export class DisponibilidadePage {
   dataFormatadaPT: string = '';
   horarios: HorarioExibicao[] = [];
   mostrarHorarios: boolean = false;
+
+  get equipamentosInclusos(): EquipamentoModel[] {
+    return (this.quadra.equipamentos || []).filter(e => e.incluso);
+  }
+
+  get equipamentosAdicionais(): EquipamentoModel[] {
+    return (this.quadra.equipamentos || []).filter(e => !e.incluso);
+  }
+
+  equipamentosSelecionados: string[] = [];
+
+  get valorQuadra(): number {
+    return Number(this.quadra.precoAluguel || 0);
+  }
+
+  get valorEquipamentos(): number {
+    return this.equipamentosAdicionais
+      .filter(e => this.equipamentosSelecionados.includes(e.idEquipamento))
+      .reduce((total, e) => total + Math.round(Number(e.precoAluguel) * 100), 0) / 100;
+  }
+
+  get valorTotal(): number {
+    return (Math.round(this.valorQuadra * 100) + Math.round(this.valorEquipamentos * 100)) / 100;
+  }
+
+  alternarEquipamento(id: string) {
+    if (this.equipamentosSelecionados.includes(id)) {
+      this.equipamentosSelecionados = this.equipamentosSelecionados.filter(e => e !== id);
+    } else {
+      this.equipamentosSelecionados.push(id);
+    }
+  }
 
   // Modal de solicitação
   modalSolicitacaoAberto: boolean = false;
@@ -165,6 +198,7 @@ export class DisponibilidadePage {
     this.horaSelecionada = item.hora;
     this.horaSelecionadaFormatada = item.horaFormatada;
     this.mensagemSolicitacao = '';
+    this.equipamentosSelecionados = [];
     this.modalSolicitacaoAberto = true;
   }
 
@@ -179,6 +213,7 @@ export class DisponibilidadePage {
   // ===== Modal de solicitação =====
 
   fecharModalSolicitacao() {
+    if (this.enviandoSolicitacao) return;
     this.modalSolicitacaoAberto = false;
     this.mensagemSolicitacao = '';
     this.enviandoSolicitacao = false;
@@ -194,7 +229,8 @@ export class DisponibilidadePage {
       this.usuarioAtualId,
       this.dataSelecionada,
       this.horaSelecionada,
-      this.mensagemSolicitacao.trim()
+      this.mensagemSolicitacao.trim(),
+      [...this.equipamentosSelecionados]
     ).subscribe({
       next: (solicitacao) => {
         this.enviandoSolicitacao = false;

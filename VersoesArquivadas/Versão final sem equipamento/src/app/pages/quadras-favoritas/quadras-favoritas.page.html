@@ -1,0 +1,13 @@
+<ion-content [fullscreen]="false" [scrollEvents]="true">
+<ion-refresher slot="fixed" (ionRefresh)="carregarFavoritos($event)"><ion-refresher-content pullingText="Puxe para atualizar" refreshingSpinner="crescent"></ion-refresher-content></ion-refresher>
+<div class="favoritas-container">
+<p class="titulo">Quadras Favoritas</p><p class="subtitulo">Encontre rapidamente suas quadras preferidas.</p>
+<p class="resultados" *ngIf="!carregando && !erroCarregamento">{{ quadrasVisiveis.length }} {{ quadrasVisiveis.length === 1 ? 'quadra favorita' : 'quadras favoritas' }}</p>
+<p class="vazio" *ngIf="carregando">Carregando favoritos...</p>
+<div class="estado-vazio" *ngIf="erroCarregamento"><p>Não foi possível carregar seus favoritos.</p><ion-button fill="clear" (click)="carregarFavoritos()">Tentar novamente</ion-button></div>
+<div class="estado-vazio" *ngIf="!carregando && !erroCarregamento && quadrasVisiveis.length === 0"><ion-icon name="star-outline"></ion-icon><p>Nenhuma quadra favorita.</p><span>Toque na estrela de uma quadra para adicioná-la aqui.</span></div>
+<div class="quadra-card" *ngFor="let quadra of quadrasVisiveis" (click)="irParaQuadra(quadra.idQuadra)">
+<div class="quadra-foto"><img *ngIf="fotos[quadra.idQuadra]" [src]="fotos[quadra.idQuadra]" alt="Foto da quadra"><div *ngIf="!fotos[quadra.idQuadra]" class="sem-foto"><ion-icon name="image-outline"></ion-icon></div>
+<button type="button" class="btn-favorito" aria-label="Remover dos favoritos" [disabled]="favoritoService.ocupado(quadra.idQuadra)" (click)="removerFavorito($event,quadra.idQuadra)"><ion-icon name="star" class="favoritada"></ion-icon></button></div>
+<div class="quadra-info"><p class="quadra-nome">{{ quadra.nome }}</p><p class="quadra-endereco"><ion-icon name="location-outline"></ion-icon>{{ quadra.endereco }}</p><div class="card-esportes" *ngIf="quadra.esportes && quadra.esportes.length"><span class="esporte-tag" *ngFor="let esporte of quadra.esportes">{{ esporte }}</span></div><p class="card-preco"><ng-container *ngIf="quadra.precoAluguel > 0; else semPreco">{{ quadra.precoAluguel | currency:'BRL':'symbol':'1.2-2' }} <span>/ hora</span></ng-container><ng-template #semPreco>Preço não informado</ng-template></p><p class="card-situacao" *ngIf="quadra.situacao !== 'ATIVA'">{{ quadra.situacao === 'PENDENTE' ? 'Aguardando aprovação' : 'Quadra inativa' }}</p></div></div>
+<ion-button expand="block" shape="round" class="btn-secundario" (click)="voltar()">Voltar</ion-button></div></ion-content>

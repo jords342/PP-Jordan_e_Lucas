@@ -1,3 +1,5 @@
+import { EquipamentoSolicitacaoModel } from './equipamento.model';
+
 export class SolicitacaoModel {
   idSolicitacao: string;
   quadraId: string;
@@ -10,7 +12,16 @@ export class SolicitacaoModel {
   criadoEm: string;
   respondidoEm: string;
 
+  valorQuadra: number | null;
+  valorEquipamentos: number | null;
+  valorTotal: number | null;
+  equipamentos: EquipamentoSolicitacaoModel[];
+
   constructor() {
+    this.valorQuadra = null;
+    this.valorEquipamentos = null;
+    this.valorTotal = null;
+    this.equipamentos = [];
     this.idSolicitacao = '';
     this.quadraId = '';
     this.solicitanteId = '';

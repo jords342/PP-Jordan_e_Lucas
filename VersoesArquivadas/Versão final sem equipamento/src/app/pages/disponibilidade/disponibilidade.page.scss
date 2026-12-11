@@ -1,0 +1,373 @@
+ion-content {
+  --background: transparent !important;
+  --padding-top: 0px !important;
+}
+
+.disponibilidade-backdrop {
+  min-height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 16px 40px;
+  background: rgba(0, 0, 0, 0.65);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.disponibilidade-card {
+  width: 100%;
+  max-width: 440px;
+  background: var(--app-card-bg);
+  border: 1px solid var(--app-card-border);
+  border-radius: 24px;
+  padding: 20px;
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.35);
+  box-sizing: border-box;
+  animation: modalSurgir 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+@keyframes modalSurgir {
+  from { opacity: 0; transform: scale(0.94) translateY(10px); }
+  to   { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+.card-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 16px;
+
+  .header-info {
+    flex: 1;
+
+    .titulo-quadra {
+      font-size: 19px;
+      font-weight: 800;
+      color: var(--app-text-title);
+      margin: 0 0 4px 0;
+    }
+
+    .subtitulo-balao {
+      font-size: 13px;
+      color: var(--app-text-muted);
+      margin: 0;
+      font-weight: 500;
+    }
+  }
+
+  .btn-fechar {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: none;
+    background: var(--app-input-bg);
+    border: 1px solid var(--app-input-border);
+    color: var(--app-text-title);
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-left: 12px;
+    transition: transform 0.15s ease;
+
+    &:active { transform: scale(0.9); }
+  }
+}
+
+.calendario-wrapper {
+  background: var(--app-bg-secondary);
+  border: 1px solid var(--app-card-border);
+  border-radius: 18px;
+  overflow: hidden;
+  margin-bottom: 16px;
+
+  ion-datetime {
+    width: 100%;
+    --background: transparent;
+    --wheel-highlight-background: transparent;
+    color: var(--app-text-title);
+  }
+}
+
+.horarios-secao {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--app-card-border);
+  animation: expandir 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+
+  .horarios-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+
+    .data-titulo {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--app-text-title);
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+
+      ion-icon {
+        font-size: 16px;
+        color: var(--app-text-title);
+      }
+    }
+
+    .dica-proprietario {
+      font-size: 11px;
+      color: var(--app-text-muted);
+      font-weight: 500;
+    }
+  }
+}
+
+@keyframes expandir {
+  from { opacity: 0; transform: translateY(-8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.horarios-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  max-height: 280px;
+  overflow-y: auto;
+  padding-right: 4px;
+
+  &::-webkit-scrollbar { width: 4px; }
+  &::-webkit-scrollbar-thumb {
+    background: var(--app-card-border);
+    border-radius: 10px;
+  }
+}
+
+.horario-pill {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px;
+  border-radius: 12px;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: transform 0.15s ease;
+
+  &:active { transform: scale(0.96); }
+
+  .horario-hora {
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  .horario-status-badge {
+    font-size: 10px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    padding: 3px 8px;
+    border-radius: 50px;
+  }
+
+  &.livre {
+    background: #e8f9ee;
+    border-color: #d4f4de;
+    .horario-hora { color: #1e824c; }
+    .horario-status-badge { background: #d4f4de; color: #27ae60; }
+  }
+
+  &.alugado {
+    background: #fdecea;
+    border-color: #fadbd8;
+    .horario-hora { color: #c0392b; }
+    .horario-status-badge { background: #fadbd8; color: #e74c3c; }
+  }
+
+  &.fechado {
+    background: #f0f0f0;
+    border-color: #e0e0e0;
+    .horario-hora { color: #777777; }
+    .horario-status-badge { background: #e0e0e0; color: #888888; }
+  }
+}
+
+body.dark .horario-pill {
+  &.livre {
+    background: rgba(39, 174, 96, 0.15);
+    border-color: rgba(39, 174, 96, 0.3);
+    .horario-hora { color: #2ecc71; }
+    .horario-status-badge { background: rgba(39, 174, 96, 0.25); color: #2ecc71; }
+  }
+
+  &.alugado {
+    background: rgba(231, 76, 60, 0.15);
+    border-color: rgba(231, 76, 60, 0.3);
+    .horario-hora { color: #e74c3c; }
+    .horario-status-badge { background: rgba(231, 76, 60, 0.25); color: #e74c3c; }
+  }
+
+  &.fechado {
+    background: rgba(255, 255, 255, 0.05);
+    border-color: rgba(255, 255, 255, 0.1);
+    .horario-hora { color: #888888; }
+    .horario-status-badge { background: rgba(255, 255, 255, 0.1); color: #888888; }
+  }
+}
+
+/* MODAL DE SOLICITAÇÃO */
+.modal-solicitacao {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  background: rgba(0, 0, 0, 0.75);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 16px;
+}
+
+.modal-solicitacao-conteudo {
+  width: 100%;
+  max-width: 400px;
+  background: var(--app-card-bg);
+  border: 1px solid var(--app-card-border);
+  border-radius: 24px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.35);
+  animation: modalSurgir 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.modal-solicitacao-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 20px;
+  border-bottom: 1px solid var(--app-card-border);
+
+  .modal-solicitacao-titulo {
+    font-size: 16px;
+    font-weight: 800;
+    color: var(--app-text-title);
+    margin: 0;
+  }
+
+  .btn-fechar-solicitacao {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: 1px solid var(--app-input-border);
+    background: var(--app-input-bg);
+    color: var(--app-text-title);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    font-weight: 700;
+
+    &:active { transform: scale(0.9); }
+  }
+}
+
+.modal-solicitacao-corpo {
+  padding: 18px 20px;
+
+  .solicitacao-info {
+    font-size: 14px;
+    color: var(--app-text-body);
+    margin: 0 0 8px 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    strong {
+      font-weight: 700;
+      color: var(--app-text-title);
+    }
+
+    ion-icon {
+      font-size: 16px;
+      color: var(--app-text-muted);
+    }
+  }
+
+  .solicitacao-label {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--app-text-title);
+    margin: 16px 0 8px;
+
+    span {
+      font-weight: 400;
+      color: var(--app-text-muted);
+    }
+  }
+
+  .solicitacao-textarea {
+    width: 100%;
+    min-height: 80px;
+    padding: 12px 16px;
+    border-radius: 16px;
+    border: 1.5px solid var(--app-input-border);
+    background: var(--app-input-bg);
+    color: var(--app-text-body);
+    font-size: 13px;
+    font-family: inherit;
+    resize: none;
+    box-sizing: border-box;
+    outline: none;
+    transition: border-color 0.2s ease;
+
+    &::placeholder {
+      color: var(--app-text-muted);
+    }
+
+    &:focus {
+      border-color: var(--app-text-title);
+    }
+  }
+}
+
+.modal-solicitacao-botoes {
+  display: flex;
+  gap: 12px;
+  padding: 12px 20px 20px;
+
+  button {
+    flex: 1;
+    height: 44px;
+    border-radius: 50px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    border: none;
+    text-transform: uppercase;
+    transition: transform 0.15s ease;
+
+    &:active { transform: scale(0.97); }
+    &:disabled { opacity: 0.5; cursor: not-allowed; }
+  }
+
+  .btn-cancelar-solicitacao {
+    background: transparent;
+    border: 1.5px solid var(--app-input-border);
+    color: var(--app-text-title);
+  }
+
+  .btn-confirmar-solicitacao {
+    background: #000000;
+    color: #ffffff;
+  }
+}
+
+body.dark .modal-solicitacao-botoes .btn-confirmar-solicitacao {
+  background: #ffffff;
+  color: #000000;
+}

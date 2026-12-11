@@ -32,6 +32,17 @@
       <button class="btn-mapa" *ngIf="quadra.endereco" (click)="abrirMapa()"><ion-icon name="map-outline"></ion-icon>Abrir no Google Maps</button>
       <div *ngIf="quadra.esportes && quadra.esportes.length > 0" style="margin-top:14px"><p class="esportes-titulo">Esportes disponíveis</p><div class="esportes-lista"><span *ngFor="let esporte of quadra.esportes" class="esporte-tag">{{ esporte }}</span></div></div>
       <p *ngIf="quadra.idQuadra" class="quadra-preco"><ng-container *ngIf="quadra.precoAluguel > 0; else semPreco">{{ quadra.precoAluguel | currency:'BRL':'symbol':'1.2-2' }}<span>/ hora</span></ng-container><ng-template #semPreco>Preço não informado</ng-template></p>
+      <div class="equipamentos-area" *ngIf="equipamentosInclusos.length || equipamentosAdicionais.length">
+        <p class="equipamentos-titulo">Equipamentos disponíveis</p>
+        <p class="equipamentos-subtitulo" *ngIf="equipamentosInclusos.length">Inclusos na reserva</p>
+        <div class="equipamento-linha" *ngFor="let e of equipamentosInclusos">
+          <span>{{ e.nome }}</span><span class="tag-incluso">Incluso</span>
+        </div>
+        <p class="equipamentos-subtitulo" *ngIf="equipamentosAdicionais.length">Aluguel adicional</p>
+        <div class="equipamento-linha" *ngFor="let e of equipamentosAdicionais">
+          <span>{{ e.nome }}</span><strong>{{ e.precoAluguel | currency:'BRL':'symbol':'1.2-2' }}/h</strong>
+        </div>
+      </div>
     </div>
     <div class="acao-area">
       <ion-button shape="round" class="btn-primario" *ngIf="quadra.idQuadra && quadra.proprietarioId !== usuarioAtualId" (click)="enviarMensagem()"><ion-icon name="chatbubble-ellipses-outline" slot="start"></ion-icon>Conversar</ion-button>

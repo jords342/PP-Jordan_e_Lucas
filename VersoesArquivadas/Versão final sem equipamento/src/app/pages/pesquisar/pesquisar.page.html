@@ -1,0 +1,32 @@
+<ion-content [fullscreen]="false" [scrollEvents]="true">
+
+<div class="pesquisar-container">
+<p class="titulo">Procurar Quadras</p>
+<div class="app-input-wrapper"><ion-input type="text" placeholder="Digite o nome ou endereço..." [(ngModel)]="termoBusca" (ionInput)="filtrarQuadras()"></ion-input></div>
+<div class="localizacao-usuario"><ion-icon name="location-outline"></ion-icon><div class="localizacao-info"><p class="localizacao-titulo">Minha localização</p><p class="localizacao-texto" *ngIf="possuiLocalizacao">{{ usuario.cidade }} - {{ usuario.estado }}</p><p class="localizacao-texto" *ngIf="!possuiLocalizacao">Nenhuma localização cadastrada</p></div><ion-button fill="clear" size="small" class="btn-localizacao" (click)="irParaPerfil()">{{ possuiLocalizacao ? 'Alterar' : 'Cadastrar' }}</ion-button></div>
+<div class="app-input-wrapper"><ion-select label="Localização" labelPlacement="stacked" interface="popover" [(ngModel)]="localizacaoSelecionada" (ionChange)="filtrarQuadras()"><ion-select-option value="TODAS">Todas as localidades</ion-select-option><ion-select-option value="CIDADE" [disabled]="!possuiLocalizacao">Minha cidade</ion-select-option><ion-select-option value="ESTADO" [disabled]="!possuiLocalizacao">Meu estado</ion-select-option></ion-select></div>
+<div class="app-input-wrapper"><ion-select label="Categoria de esporte" labelPlacement="stacked" interface="popover" [(ngModel)]="esporteSelecionado" (ionChange)="filtrarQuadras()"><ion-select-option value="TODOS">Todos os esportes</ion-select-option><ion-select-option *ngFor="let esporte of esportesDisponiveis" [value]="esporte">{{ esporte }}</ion-select-option></ion-select></div>
+<div class="app-input-wrapper"><ion-select label="Ordenar por" labelPlacement="stacked" [(ngModel)]="ordenacao" (ionChange)="filtrarQuadras()" interface="popover">
+<ion-select-option value="PADRAO">Padrão</ion-select-option><ion-select-option value="AVALIACAO">Melhores avaliações</ion-select-option><ion-select-option value="MENOR_PRECO">Menor preço</ion-select-option><ion-select-option value="MAIOR_PRECO">Maior preço</ion-select-option>
+</ion-select></div><div class="filtros-rodape"><span class="resultados" *ngIf="!carregando && !erroCarregamento">{{ quadrasFiltradas.length }} {{ quadrasFiltradas.length === 1 ? 'quadra encontrada' : 'quadras encontradas' }}</span><ion-button fill="clear" size="small" class="btn-limpar" (click)="limparFiltros()"><ion-icon name="close-circle-outline" slot="start"></ion-icon>Limpar filtros</ion-button></div><p class="vazio" *ngIf="carregando">Carregando quadras...</p><div *ngIf="erroCarregamento" class="vazio"><p>Não foi possível carregar as quadras.</p><ion-button fill="clear" (click)="carregarQuadras()">Tentar novamente</ion-button></div><p class="vazio" *ngIf="!carregando && !erroCarregamento && quadrasFiltradas.length === 0">Nenhuma quadra encontrada.</p><div class="quadra-card" *ngFor="let quadra of quadrasFiltradas" (click)="irParaQuadra(quadra.idQuadra)">
+  <div class="quadra-foto">
+    <img *ngIf="fotos[quadra.idQuadra]" [src]="fotos[quadra.idQuadra]" alt="Foto da quadra">
+    <div *ngIf="!fotos[quadra.idQuadra]" class="sem-foto"><ion-icon name="image-outline"></ion-icon></div>
+    <button type="button" class="btn-favorito" aria-label="Alternar favorito"
+  [disabled]="favoritoService.ocupado(quadra.idQuadra)"
+  [attr.aria-pressed]="favoritoService.ehFavorita(quadra.idQuadra)"
+  (click)="$event.stopPropagation(); favoritoService.alternar(quadra.idQuadra)">
+  <ion-icon [name]="favoritoService.ehFavorita(quadra.idQuadra) ? 'star' : 'star-outline'"
+    [class.favoritada]="favoritoService.ehFavorita(quadra.idQuadra)"></ion-icon>
+</button>
+  </div>
+  <div class="quadra-info">
+    <p class="quadra-nome">{{ quadra.nome }}</p>
+    <div class="card-avaliacao" *ngIf="quantidadesAvaliacoes[quadra.idQuadra] > 0"><ion-icon name="star"></ion-icon><span>{{ medias[quadra.idQuadra] | number:'1.1-1' }} ({{ quantidadesAvaliacoes[quadra.idQuadra] }})</span></div>
+    <p class="card-sem-avaliacao" *ngIf="quantidadesAvaliacoes[quadra.idQuadra] === 0">Sem avaliações</p>
+    <p class="quadra-endereco"><ion-icon name="location-outline"></ion-icon>{{ quadra.endereco }}</p>
+    <div class="card-esportes" *ngIf="quadra.esportes && quadra.esportes.length > 0"><span class="esporte-tag" *ngFor="let esporte of quadra.esportes">{{ esporte }}</span></div>
+    <div class="card-funcionamento"><span class="status-funcionamento" [class.aberta]="estaAberta(quadra)" [class.fechada]="!estaAberta(quadra)"><span class="status-ponto"></span>{{ estaAberta(quadra) ? 'Aberta agora' : 'Fechada agora' }}</span></div>
+    <p class="card-preco"><ng-container *ngIf="quadra.precoAluguel > 0; else semPreco">{{ quadra.precoAluguel | currency:'BRL':'symbol':'1.2-2' }} <span>/ hora</span></ng-container><ng-template #semPreco>Preço não informado</ng-template></p>
+  </div>
+</div></div></ion-content>

@@ -11,97 +11,7 @@
   }
 }
 
-/* Localização por CEP */
-
-.cep-area {
-  width: 100%;
-  margin-bottom: 16px;
-}
-
-.cep-linha {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.cep-input {
-  flex: 1;
-  min-width: 0;
-  margin-bottom: 0;
-}
-
-.btn-consultar {
-  flex-shrink: 0;
-  font-size: 12px;
-  height: 44px;
-  margin: 0;
-}
-
-.localizacao-box {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 14px;
-  margin-top: 10px;
-  background: var(--app-card-bg);
-  border: 1px solid var(--app-card-border);
-  border-radius: 14px;
-
-  ion-icon {
-    font-size: 24px;
-    color: var(--app-text-title);
-    flex-shrink: 0;
-  }
-
-  .localizacao-cidade {
-    font-size: 14px;
-    font-weight: 700;
-    color: var(--app-text-title);
-    margin: 0 0 4px;
-  }
-
-  .localizacao-bairro {
-    font-size: 12px;
-    color: var(--app-text-muted);
-    margin: 0;
-  }
-}
-
-.cep-erro {
-  color: #e74c3c;
-  font-size: 12px;
-  margin: 8px 0 0;
-}
-
-.endereco-preview {
-  font-size: 12px;
-  color: var(--app-text-muted);
-  line-height: 1.5;
-  margin: 0 0 18px;
-  overflow-wrap: anywhere;
-}
-
-.endereco-antigo {
-  padding: 12px;
-  border: 1px solid var(--app-card-border);
-  background: var(--app-card-bg);
-  border-radius: 12px;
-  color: var(--app-text-muted);
-  font-size: 12px;
-  margin-bottom: 16px;
-
-  strong {
-    color: var(--app-text-title);
-  }
-
-  p {
-    margin: 5px 0 0;
-    line-height: 1.5;
-  }
-}
-
-/* Fotos e documentos */
-
+/* ==== Copia o bloco .fotos-area do criar-quadra.page.scss ==== */
 .fotos-area {
   width: 100%;
   margin: 8px 0 24px;
@@ -176,3 +86,30 @@
     }
   }
 }
+.cep-area { width:100%; margin-bottom:16px; }
+.cep-linha { display:flex; align-items:center; gap:8px; }
+.cep-input { flex:1; min-width:0; margin-bottom:0; }
+.btn-consultar { flex-shrink:0; font-size:12px; height:44px; margin:0; }
+.localizacao-box { display:flex; align-items:center; gap:12px; padding:14px; margin-top:10px; background:var(--app-card-bg); border:1px solid var(--app-card-border); border-radius:14px; }
+.localizacao-box ion-icon { font-size:24px; color:var(--app-text-title); flex-shrink:0; }
+.localizacao-cidade { font-size:14px; font-weight:700; color:var(--app-text-title); margin:0 0 4px; }
+.localizacao-bairro,.endereco-preview { font-size:12px; color:var(--app-text-muted); line-height:1.5; margin:0 0 18px; overflow-wrap:anywhere; }
+.cep-erro { color:#e74c3c; font-size:12px; margin:8px 0 0; }
+.endereco-antigo { padding:12px; background:var(--app-card-bg); border:1px solid var(--app-card-border); border-radius:12px; font-size:12px; color:var(--app-text-muted); margin-bottom:16px; }
+.equipamentos-titulo span { font-weight:400; font-size:12px; color:var(--app-text-muted); }
+.equipamento-card { display:flex; align-items:center; gap:8px; padding:12px; border:1px solid var(--app-card-border); border-radius:12px; margin-bottom:8px; }
+.equipamento-info { flex:1; min-width:0; font-size:12px; }
+.equipamento-info p { font-size:14px; font-weight:700; margin:0 0 6px; overflow-wrap:anywhere; }
+.btn-remover-equipamento,.btn-editar-equipamento { padding:8px; border-radius:20px; color:#e74c3c; background:rgba(231,76,60,.12); font-size:12px; }
+.btn-editar-equipamento { color:var(--app-text-title); background:var(--app-input-bg); }
+.equipamento-formulario { padding:12px; margin-top:12px; border:1px dashed var(--app-input-border); border-radius:12px; }
+.equipamento-formulario ion-button { font-size:12px; }
+
+.equipamentos-area { margin: 18px 0; padding: 15px; border: 1px solid var(--app-card-border); border-radius: 14px; background: var(--app-card-bg); color: var(--app-text-title); }
+.equipamentos-titulo { font-size: 15px; font-weight: 800; margin: 0 0 10px; }
+.equipamentos-subtitulo { font-size: 12px; font-weight: 600; color: var(--app-text-muted); margin: 12px 0 8px; }
+.equipamento-linha { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--app-card-border); font-size: 13px; }
+.equipamento-linha:last-child { border-bottom: none; }
+.equipamento-linha span:first-child { min-width: 0; overflow-wrap: anywhere; }
+.equipamento-linha strong { flex-shrink: 0; }
+.tag-incluso { background: rgba(39,174,96,.12); color:#27ae60; padding: 4px 9px; border-radius: 20px; font-weight:700; font-size: 11px; flex-shrink:0; }

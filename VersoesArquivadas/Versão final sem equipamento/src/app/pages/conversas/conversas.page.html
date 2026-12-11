@@ -1,0 +1,71 @@
+<ion-content [fullscreen]="false" [scrollEvents]="true">
+
+  <div class="conversas-container">
+
+    <p class="titulo">Minhas Conversas</p>
+
+    <p class="vazio" *ngIf="carregando">
+      Carregando conversas...
+    </p>
+
+    <p class="vazio" *ngIf="!carregando && conversas.length === 0">
+      Você ainda não tem conversas.
+    </p>
+
+    <div class="conversa-card"
+      *ngFor="let item of conversas"
+      [class.conversa-nao-lida]="item.naoLidas > 0"
+      (click)="irParaConversa(item.conversa.idConversa)">
+
+      <div class="avatar">
+
+        <img *ngIf="item.fotoOutroUsuario"
+          [src]="item.fotoOutroUsuario" alt="Foto">
+
+        <ion-icon *ngIf="!item.fotoOutroUsuario"
+          name="person-circle-outline">
+        </ion-icon>
+
+      </div>
+
+      <div class="conversa-info">
+
+        <div class="conversa-topo">
+
+          <p class="conversa-nome">
+            {{ item.nomeOutroUsuario || 'Usuário' }}
+          </p>
+
+          <span class="conversa-horario">
+            {{ formatarHorario(item.ultimaMensagemEm) }}
+          </span>
+
+        </div>
+
+        <div class="conversa-rodape">
+
+          <p class="conversa-preview">
+            {{ item.ultimaMensagem }}
+          </p>
+
+          <span class="contador-nao-lidas" *ngIf="item.naoLidas > 0">
+            {{ item.naoLidas > 99 ? '99+' : item.naoLidas }}
+          </span>
+
+        </div>
+
+      </div>
+
+      <button class="btn-excluir-conversa"
+        aria-label="Excluir conversa"
+        (click)="excluirConversa($event, item)">
+
+        <ion-icon name="trash-outline"></ion-icon>
+
+      </button>
+
+    </div>
+
+  </div>
+
+</ion-content>

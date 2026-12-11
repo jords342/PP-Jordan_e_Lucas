@@ -1,10 +1,8 @@
 <ion-content [fullscreen]="false">
-  <!-- Fundo escurecido transparente com blur -->
   <div class="disponibilidade-backdrop" (click)="voltar()">
 
     <div class="disponibilidade-card" (click)="$event.stopPropagation()">
 
-      <!-- Cabeçalho do Card -->
       <div class="card-header">
         <div class="header-info">
           <p class="titulo-quadra">{{ quadra.nome || 'Quadra' }}</p>
@@ -13,7 +11,6 @@
         <button class="btn-fechar" (click)="voltar()">✕</button>
       </div>
 
-      <!-- Calendário -->
       <div class="calendario-wrapper">
         <ion-datetime
           presentation="date"
@@ -23,7 +20,6 @@
         </ion-datetime>
       </div>
 
-      <!-- Seção que Expande com os Horários -->
       <div class="horarios-secao" *ngIf="mostrarHorarios">
         <div class="horarios-header">
           <p class="data-titulo">
@@ -51,12 +47,12 @@
 
   </div>
 
-  <!-- MODAL DE SOLICITAÇÃO (Estilizado no padrão do app) -->
+  <!-- MODAL DE SOLICITAÇÃO (só aparece pro cliente) -->
   <div class="modal-solicitacao" *ngIf="modalSolicitacaoAberto" (click)="fecharModalSolicitacao()">
     <div class="modal-solicitacao-conteudo" (click)="$event.stopPropagation()">
 
       <div class="modal-solicitacao-header">
-        <p class="modal-solicitacao-titulo">Solicitar Aluguel</p>
+        <p class="modal-solicitacao-titulo">Solicitar aluguel</p>
         <button class="btn-fechar-solicitacao" (click)="fecharModalSolicitacao()">✕</button>
       </div>
 
@@ -69,19 +65,35 @@
           {{ dataFormatadaPT }} às {{ horaSelecionadaFormatada }}
         </p>
 
-        <p class="solicitacao-label">Mensagem para o proprietário <span>(opcional)</span></p>
+        <div class="reserva-equipamentos" *ngIf="equipamentosInclusos.length">
+          <p class="reserva-titulo">Equipamentos inclusos</p>
+          <div class="reserva-incluso" *ngFor="let e of equipamentosInclusos">
+            <span class="check-incluso">✓</span> {{ e.nome }}
+          </div>
+        </div>
+        <div class="reserva-equipamentos" *ngIf="equipamentosAdicionais.length">
+          <p class="reserva-titulo">Equipamentos adicionais</p>
+          <label class="reserva-equipamento" *ngFor="let e of equipamentosAdicionais">
+            <input type="checkbox" [disabled]="enviandoSolicitacao" [checked]="equipamentosSelecionados.includes(e.idEquipamento)" (change)="alternarEquipamento(e.idEquipamento)">
+            <span>{{ e.nome }}</span><strong>{{ e.precoAluguel | currency:'BRL':'symbol':'1.2-2' }}</strong>
+          </label>
+        </div>
+        <div class="reserva-resumo">
+          <div><span>Quadra</span><strong>{{ valorQuadra | currency:'BRL':'symbol':'1.2-2' }}</strong></div>
+          <div><span>Equipamentos adicionais</span><strong>{{ valorEquipamentos | currency:'BRL':'symbol':'1.2-2' }}</strong></div>
+          <div class="resumo-total"><span>Valor total</span><strong>{{ valorTotal | currency:'BRL':'symbol':'1.2-2' }}</strong></div>
+        </div>
+        <p class="solicitacao-label">Mensagem pro dono <span>(opcional)</span></p>
         <textarea
           class="solicitacao-textarea"
           [(ngModel)]="mensagemSolicitacao"
-          placeholder="Ex: Posso levar bola? Há vestiário no local?"
+          placeholder="Ex: Posso levar bola? Tem vestiário?"
           rows="3"
           maxlength="300"></textarea>
       </div>
 
       <div class="modal-solicitacao-botoes">
-        <button class="btn-cancelar-solicitacao" (click)="fecharModalSolicitacao()">
-          Cancelar
-        </button>
+        <button class="btn-cancelar-solicitacao" (click)="fecharModalSolicitacao()">Cancelar</button>
         <button class="btn-confirmar-solicitacao" (click)="confirmarSolicitacao()" [disabled]="enviandoSolicitacao">
           {{ enviandoSolicitacao ? 'Enviando...' : 'Solicitar' }}
         </button>

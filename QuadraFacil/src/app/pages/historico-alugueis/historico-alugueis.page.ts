@@ -1,266 +1,142 @@
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import {
-  IonContent, IonIcon, IonSelect, IonSelectOption,
-  IonRefresher, IonRefresherContent, IonButton,
-  IonSegment, IonSegmentButton, IonLabel
-} from '@ionic/angular/standalone';
+import { IonContent, IonIcon, IonButton, IonSelect, IonSelectOption, IonSegment, IonSegmentButton, IonLabel, IonRefresher, IonRefresherContent } from '@ionic/angular/standalone';
 import { NavController } from '@ionic/angular';
 import { addIcons } from 'ionicons';
-import {
-  calendarOutline, timeOutline, locationOutline,
-  imageOutline, receiptOutline, chevronForwardOutline,
-  personOutline
-} from 'ionicons/icons';
-import { forkJoin, of, switchMap } from 'rxjs';
+import { calendarOutline, timeOutline, personOutline, imageOutline, locationOutline, chevronBackOutline } from 'ionicons/icons';
+import { forkJoin, of } from 'rxjs';
+import { catchError } from 'rxjs/operators';
 
 import { SolicitacaoModel } from 'src/app/model/solicitacao.model';
 import { QuadraModel } from 'src/app/model/quadra.model';
 import { SolicitacaoService } from 'src/app/services/solicitacao.service';
-import { UsuarioService } from 'src/app/services/usuario.service';
 import { QuadraService } from 'src/app/services/quadra.service';
 import { FotoQuadraService } from 'src/app/services/foto-quadra.service';
+import { UsuarioService } from 'src/app/services/usuario.service';
 
 @Component({
   selector: 'app-historico-alugueis',
   templateUrl: './historico-alugueis.page.html',
   styleUrls: ['./historico-alugueis.page.scss'],
   standalone: true,
-  imports: [
-    IonContent, IonIcon, IonSelect, IonSelectOption,
-    IonRefresher, IonRefresherContent, IonButton,
-    IonSegment, IonSegmentButton, IonLabel,
-    CommonModule, FormsModule
-  ]
+  imports: [IonContent, IonIcon, IonButton, IonSelect, IonSelectOption, IonSegment,
+    IonSegmentButton, IonLabel, IonRefresher, IonRefresherContent, CommonModule, FormsModule]
 })
 export class HistoricoAlugueisPage {
 
-  solicitacoes: SolicitacaoModel[] = [];
-  solicitacoesFiltradas: SolicitacaoModel[] = [];
-
-  alugueisRecebidos: SolicitacaoModel[] = [];
+  usuarioId = '';
+  possuiQuadras = false;
+  modo: 'MEUS' | 'RECEBIDOS' = 'MEUS';
+  filtroStatus = 'TODOS';
   meusAlugueis: SolicitacaoModel[] = [];
-
+  alugueisRecebidos: SolicitacaoModel[] = [];
   quadras: { [id: string]: QuadraModel } = {};
   fotos: { [id: string]: string } = {};
   nomesUsuarios: { [id: string]: string } = {};
-
-  possuiQuadras = false;
-
-  modoVisualizacao: 'RECEBIDOS' | 'MEUS' = 'MEUS';
-
-  filtroStatus = 'TODOS';
   carregando = false;
   erroCarregamento = false;
 
   constructor(
     private solicitacaoService: SolicitacaoService,
-    private usuarioService: UsuarioService,
     private quadraService: QuadraService,
     private fotoQuadraService: FotoQuadraService,
+    private usuarioService: UsuarioService,
     private navController: NavController
   ) {
-    addIcons({
-      calendarOutline,
-      timeOutline,
-      locationOutline,
-      imageOutline,
-      receiptOutline,
-      chevronForwardOutline,
-      personOutline
-    });
+    addIcons({ calendarOutline, timeOutline, personOutline, imageOutline, locationOutline, chevronBackOutline });
   }
 
   ionViewWillEnter() {
-    this.carregarHistorico(undefined, true);
+    this.usuarioId = this.usuarioService.obterSessao().idUsuario;
+    this.carregarAlugueis(true);
   }
 
-  carregarHistorico(event?: any, definirPadrao = false) {
-
-    const usuario = this.usuarioService.obterSessao();
-
-    if (!usuario.idUsuario) {
-      this.solicitacoes = [];
-      this.solicitacoesFiltradas = [];
-
+  carregarAlugueis(definirPadrao = false, event?: any) {
+    if (!this.usuarioId) {
       if (event) event.target.complete();
       return;
     }
-
     this.carregando = true;
     this.erroCarregamento = false;
-
-    this.quadraService.listarPorProprietario(
-      usuario.idUsuario
-    ).pipe(
-
-      switchMap(quadras => {
-
-        this.possuiQuadras = quadras.length > 0;
-
-        if (definirPadrao || !this.possuiQuadras) {
-          this.modoVisualizacao = this.possuiQuadras
-            ? 'RECEBIDOS'
-            : 'MEUS';
-        }
-
-        return forkJoin({
-          meus: this.solicitacaoService.listarPorSolicitante(
-            usuario.idUsuario
-          ),
-
-          recebidos: this.possuiQuadras
-            ? this.solicitacaoService.listarPorDono(usuario.idUsuario)
-            : of([] as SolicitacaoModel[])
-        });
-
-      })
-
-    ).subscribe({
-
-      next: (resultado) => {
-
-        this.meusAlugueis = resultado.meus;
-        this.alugueisRecebidos = resultado.recebidos;
-
+    forkJoin({
+      meus: this.solicitacaoService.listarPorSolicitante(this.usuarioId),
+      recebidos: this.solicitacaoService.listarPorDono(this.usuarioId),
+      minhasQuadras: this.quadraService.listarPorProprietario(this.usuarioId)
+    }).subscribe({
+      next: ({ meus, recebidos, minhasQuadras }) => {
+        this.meusAlugueis = meus;
+        this.alugueisRecebidos = recebidos;
+        this.possuiQuadras = minhasQuadras.length > 0 || recebidos.length > 0;
+        if (definirPadrao) this.modo = this.possuiQuadras ? 'RECEBIDOS' : 'MEUS';
+        if (!this.possuiQuadras) this.modo = 'MEUS';
         this.quadras = {};
         this.fotos = {};
         this.nomesUsuarios = {};
-
-        this.alterarVisualizacao();
-
-        this.carregarInformacoes([
-          ...this.meusAlugueis,
-          ...this.alugueisRecebidos
-        ]);
-
+        minhasQuadras.forEach(q => this.quadras[q.idQuadra] = q);
+        this.carregarDetalhes([...meus, ...recebidos]);
         this.carregando = false;
-
         if (event) event.target.complete();
-
       },
-
       error: () => {
-
         this.carregando = false;
         this.erroCarregamento = true;
-
-        this.meusAlugueis = [];
-        this.alugueisRecebidos = [];
-        this.solicitacoes = [];
-        this.solicitacoesFiltradas = [];
-
         if (event) event.target.complete();
-
       }
-
     });
   }
 
-  carregarInformacoes(solicitacoes: SolicitacaoModel[]) {
-
-    const idsQuadras = [...new Set(
-      solicitacoes.map(s => s.quadraId)
-    )];
-
-    idsQuadras.forEach(id => {
-
-      this.quadraService.buscarPorId(id).subscribe({
-        next: quadra => this.quadras[id] = quadra,
-        error: () => { }
-      });
-
-      this.fotoQuadraService.listarPorQuadra(id, 'FOTO').subscribe({
-        next: fotos => {
-          if (fotos.length > 0) {
-            this.fotos[id] = fotos[0].imagemBase64;
-          }
-        },
-        error: () => { }
-      });
-
-    });
-
-    const idsUsuarios = [...new Set([
+  carregarDetalhes(solicitacoes: SolicitacaoModel[]) {
+    const idsQuadras = Array.from(new Set(solicitacoes.map(s => s.quadraId)));
+    const idsUsuarios = Array.from(new Set([
       ...solicitacoes.map(s => s.solicitanteId),
       ...solicitacoes.map(s => s.donoId)
-    ])];
+    ]));
 
-    idsUsuarios.filter(id => !!id).forEach(id => {
-
-      this.usuarioService.buscarPorId(id).subscribe({
-        next: usuario => {
-          this.nomesUsuarios[id] = usuario.nomeUsuario;
-        },
-        error: () => { }
+    idsQuadras.forEach(id => {
+      if (!this.quadras[id]) {
+        this.quadraService.buscarPorId(id).pipe(catchError(() => of(null))).subscribe(q => {
+          if (q) this.quadras[id] = q;
+        });
+      }
+      this.fotoQuadraService.listarPorQuadra(id, 'FOTO').pipe(catchError(() => of([]))).subscribe(fotos => {
+        if (fotos.length) this.fotos[id] = fotos[0].imagemBase64;
       });
+    });
 
+    idsUsuarios.forEach(id => {
+      this.usuarioService.buscarPorId(id).pipe(catchError(() => of(null))).subscribe(usuario => {
+        if (usuario) this.nomesUsuarios[id] = usuario.nomeUsuario;
+      });
     });
   }
 
-  alterarVisualizacao() {
-
-    this.solicitacoes = this.modoVisualizacao === 'RECEBIDOS'
-      ? this.alugueisRecebidos
-      : this.meusAlugueis;
-
-    this.filtrarSolicitacoes();
+  get alugueisFiltrados(): SolicitacaoModel[] {
+    const lista = this.modo === 'RECEBIDOS' ? this.alugueisRecebidos : this.meusAlugueis;
+    return lista.filter(s => this.filtroStatus === 'TODOS' || s.status === this.filtroStatus)
+      .sort((a, b) => (b.criadoEm || '').localeCompare(a.criadoEm || ''));
   }
 
-  filtrarSolicitacoes() {
-
-    this.solicitacoesFiltradas = this.solicitacoes
-      .filter(s =>
-        this.filtroStatus === 'TODOS' ||
-        s.status === this.filtroStatus
-      )
-      .sort((a, b) =>
-        (b.criadoEm || '').localeCompare(a.criadoEm || '')
-      );
-  }
-
-  textoStatus(solicitacao: SolicitacaoModel): string {
-
-    switch (solicitacao.status) {
-
-      case 'PENDENTE':
-        return 'Pendente';
-
-      case 'ACEITA':
-        return 'Confirmado';
-
-      case 'RECUSADA':
-        return 'Recusado';
-
-      case 'CANCELADA':
-        return 'Cancelado';
-
-      default:
-        return solicitacao.status;
+  labelStatus(status: string): string {
+    switch (status) {
+      case 'ACEITA': return 'Confirmado';
+      case 'RECUSADA': return 'Recusado';
+      case 'CANCELADA': return 'Cancelado';
+      default: return 'Pendente';
     }
-  }
-
-  formatarData(data: string): string {
-
-    if (!data) return '';
-
-    const partes = data.split('-');
-
-    if (partes.length !== 3) return data;
-
-    return `${partes[2]}/${partes[1]}/${partes[0]}`;
   }
 
   formatarHora(hora: number): string {
-    return String(hora % 24).padStart(2, '0') + ':00';
+    return String(hora).padStart(2, '0') + ':00';
+  }
+
+  formatarData(data: string): string {
+    const partes = (data || '').substring(0, 10).split('-');
+    return partes.length === 3 ? partes.reverse().join('/') : data;
   }
 
   irParaQuadra(id: string) {
-
-    if (this.quadras[id]) {
-      this.navController.navigateForward(`/app/quadra/${id}`);
-    }
+    if (this.quadras[id]) this.navController.navigateForward(`/app/quadra/${id}`);
   }
 
   voltar() {

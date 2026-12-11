@@ -5,6 +5,7 @@ import { ActivatedRoute } from '@angular/router';
 import { NavController } from '@ionic/angular';
 import { addIcons } from 'ionicons';
 import { imageOutline, star, starOutline, chevronBackOutline, chevronForwardOutline, createOutline, locationOutline, personOutline, chatbubbleEllipsesOutline, calendarOutline, trashOutline, documentTextOutline, closeOutline, timeOutline, mapOutline } from 'ionicons/icons';
+import { EquipamentoModel } from 'src/app/model/equipamento.model';
 import { QuadraModel } from 'src/app/model/quadra.model';
 import { QuadraService } from 'src/app/services/quadra.service';
 import { FotoQuadraModel } from 'src/app/model/foto-quadra.model';
@@ -53,6 +54,14 @@ export class QuadraPage implements OnDestroy {
   }
   ionViewWillLeave(){clearInterval(this.intervaloHorario);}
   ngOnDestroy(){clearInterval(this.intervaloHorario);}
+  get equipamentosInclusos(): EquipamentoModel[] {
+    return (this.quadra.equipamentos || []).filter(e => e.incluso);
+  }
+
+  get equipamentosAdicionais(): EquipamentoModel[] {
+    return (this.quadra.equipamentos || []).filter(e => !e.incluso);
+  }
+
   get estaAberta():boolean{
     if(this.quadra.situacao!=='ATIVA')return false;
     const a=this.quadra.horaAbertura,f=this.quadra.horaFechamento;

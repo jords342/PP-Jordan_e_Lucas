@@ -1,266 +1,80 @@
 <ion-content [fullscreen]="false">
-
-  <ion-refresher slot="fixed" (ionRefresh)="carregarHistorico($event)">
-    <ion-refresher-content
-      pullingText="Puxe para atualizar"
-      refreshingSpinner="crescent">
-    </ion-refresher-content>
+  <ion-refresher slot="fixed" (ionRefresh)="carregarAlugueis(false, $event)">
+    <ion-refresher-content pullingText="Puxe para atualizar" refreshingSpinner="crescent"></ion-refresher-content>
   </ion-refresher>
 
   <div class="historico-container">
-
     <p class="titulo">Histórico de Aluguéis</p>
+    <p class="subtitulo">Acompanhe suas solicitações e reservas.</p>
 
-    <p class="subtitulo">
-      Acompanhe suas solicitações de aluguel.
-    </p>
-
-    <!-- Seleção de modalidade -->
-    <ion-segment
-      *ngIf="possuiQuadras"
-      class="historico-segment"
-      [(ngModel)]="modoVisualizacao"
-      (ionChange)="alterarVisualizacao()">
-
-      <ion-segment-button value="RECEBIDOS">
-        <ion-label>Aluguéis recebidos</ion-label>
-      </ion-segment-button>
-
-      <ion-segment-button value="MEUS">
-        <ion-label>Meus aluguéis</ion-label>
-      </ion-segment-button>
-
+    <ion-segment *ngIf="possuiQuadras" [(ngModel)]="modo">
+      <ion-segment-button value="RECEBIDOS"><ion-label>Aluguéis recebidos</ion-label></ion-segment-button>
+      <ion-segment-button value="MEUS"><ion-label>Meus aluguéis</ion-label></ion-segment-button>
     </ion-segment>
 
-    <!-- Filtro -->
     <div class="app-input-wrapper">
-
-      <ion-select
-        label="Filtrar por situação"
-        labelPlacement="stacked"
-        interface="popover"
-        [(ngModel)]="filtroStatus"
-        (ionChange)="filtrarSolicitacoes()">
-
-        <ion-select-option value="TODOS">
-          Todos
-        </ion-select-option>
-
-        <ion-select-option value="PENDENTE">
-          Pendentes
-        </ion-select-option>
-
-        <ion-select-option value="ACEITA">
-          Confirmados
-        </ion-select-option>
-
-        <ion-select-option value="RECUSADA">
-          Recusados
-        </ion-select-option>
-
-        <ion-select-option value="CANCELADA">
-          Cancelados
-        </ion-select-option>
-
+      <ion-select label="Situação" labelPlacement="stacked" [(ngModel)]="filtroStatus" interface="popover">
+        <ion-select-option value="TODOS">Todas</ion-select-option>
+        <ion-select-option value="PENDENTE">Pendentes</ion-select-option>
+        <ion-select-option value="ACEITA">Confirmados</ion-select-option>
+        <ion-select-option value="RECUSADA">Recusados</ion-select-option>
+        <ion-select-option value="CANCELADA">Cancelados</ion-select-option>
       </ion-select>
-
     </div>
 
-    <p class="resultados" *ngIf="!carregando && !erroCarregamento">
-
-      {{ solicitacoesFiltradas.length }}
-
-      {{ solicitacoesFiltradas.length === 1
-        ? 'solicitação'
-        : 'solicitações' }}
-
-    </p>
-
-    <!-- Carregamento -->
-    <p class="vazio" *ngIf="carregando">
-      Carregando histórico...
-    </p>
-
-    <!-- Erro -->
-    <div class="estado-vazio" *ngIf="erroCarregamento">
-
-      <p>Não foi possível carregar seu histórico.</p>
-
-      <ion-button fill="clear" (click)="carregarHistorico()">
-        Tentar novamente
-      </ion-button>
-
+    <p class="vazio" *ngIf="carregando">Carregando aluguéis...</p>
+    <div *ngIf="erroCarregamento" class="vazio">
+      <p>Não foi possível carregar o histórico.</p>
+      <ion-button fill="clear" (click)="carregarAlugueis()">Tentar novamente</ion-button>
     </div>
 
-    <!-- Histórico vazio -->
-    <div class="estado-vazio"
-      *ngIf="!carregando && !erroCarregamento
-        && solicitacoesFiltradas.length === 0">
-
-      <ion-icon name="receipt-outline"></ion-icon>
-
-      <p>Nenhum aluguel encontrado.</p>
-
-      <span>
-        {{ modoVisualizacao === 'RECEBIDOS'
-          ? 'As solicitações para suas quadras aparecerão aqui.'
-          : 'Suas solicitações de aluguel aparecerão aqui.' }}
-      </span>
-
-    </div>
-
-    <!-- Cards -->
     <ng-container *ngIf="!carregando && !erroCarregamento">
+      <p class="vazio" *ngIf="alugueisFiltrados.length === 0">Nenhum aluguel encontrado.</p>
 
-      <div class="aluguel-card"
-        *ngFor="let solicitacao of solicitacoesFiltradas">
-
-        <div class="card-topo">
-
-          <div class="foto-quadra">
-
-            <img
-              *ngIf="fotos[solicitacao.quadraId]"
-              [src]="fotos[solicitacao.quadraId]"
-              alt="Foto da quadra">
-
-            <ion-icon
-              *ngIf="!fotos[solicitacao.quadraId]"
-              name="image-outline">
-            </ion-icon>
-
+      <article class="aluguel-card" *ngFor="let solicitacao of alugueisFiltrados">
+        <div class="aluguel-topo" (click)="irParaQuadra(solicitacao.quadraId)">
+          <div class="aluguel-foto">
+            <img *ngIf="fotos[solicitacao.quadraId]" [src]="fotos[solicitacao.quadraId]" alt="Foto da quadra">
+            <ion-icon *ngIf="!fotos[solicitacao.quadraId]" name="image-outline"></ion-icon>
           </div>
-
-          <div class="quadra-dados">
-
-            <p class="quadra-nome">
-
-              {{ quadras[solicitacao.quadraId]?.nome
-                || 'Quadra indisponível' }}
-
+          <div class="aluguel-info">
+            <span class="status" [ngClass]="'status-' + solicitacao.status.toLowerCase()">{{ labelStatus(solicitacao.status) }}</span>
+            <p class="aluguel-nome">{{ quadras[solicitacao.quadraId]?.nome || 'Quadra indisponível' }}</p>
+            <p class="endereco" *ngIf="quadras[solicitacao.quadraId]?.endereco">
+              <ion-icon name="location-outline"></ion-icon>{{ quadras[solicitacao.quadraId]?.endereco }}
             </p>
-
-            <p class="quadra-endereco"
-              *ngIf="quadras[solicitacao.quadraId]">
-
-              <ion-icon name="location-outline"></ion-icon>
-
-              {{ quadras[solicitacao.quadraId].endereco }}
-
-            </p>
-
-            <span class="status"
-              [ngClass]="solicitacao.status.toLowerCase()">
-
-              <span class="status-ponto"></span>
-
-              {{ textoStatus(solicitacao) }}
-
-            </span>
-
           </div>
-
         </div>
 
-        <!-- Solicitante ou proprietário -->
-        <div class="aluguel-usuario">
-
-          <ion-icon name="person-outline"></ion-icon>
-
-          <div *ngIf="modoVisualizacao === 'RECEBIDOS'">
-
-            <span>Solicitante</span>
-
-            <strong>
-              {{ nomesUsuarios[solicitacao.solicitanteId]
-                || 'Usuário' }}
-            </strong>
-
-          </div>
-
-          <div *ngIf="modoVisualizacao === 'MEUS'">
-
-            <span>Proprietário</span>
-
-            <strong>
-              {{ nomesUsuarios[solicitacao.donoId]
-                || 'Usuário' }}
-            </strong>
-
-          </div>
-
+        <div class="detalhes">
+          <p><ion-icon name="calendar-outline"></ion-icon>{{ formatarData(solicitacao.data) }}</p>
+          <p><ion-icon name="time-outline"></ion-icon>{{ formatarHora(solicitacao.hora) }} às {{ formatarHora((solicitacao.hora + 1) % 24) }}</p>
+          <p><ion-icon name="person-outline"></ion-icon>
+            {{ modo === 'RECEBIDOS' ? 'Solicitante: ' : 'Proprietário: ' }}
+            {{ nomesUsuarios[modo === 'RECEBIDOS' ? solicitacao.solicitanteId : solicitacao.donoId] || 'Usuário' }}
+          </p>
         </div>
 
-        <!-- Data e horário -->
-        <div class="aluguel-detalhes">
+        <div class="historico-financeiro" *ngIf="solicitacao.valorTotal != null; else aluguelAntigo">
+          <div class="valor-linha"><span>Aluguel da quadra</span><strong>{{ solicitacao.valorQuadra | currency:'BRL':'symbol':'1.2-2' }}</strong></div>
 
-          <div class="detalhe">
-
-            <ion-icon name="calendar-outline"></ion-icon>
-
-            <div>
-              <span>Data do aluguel</span>
-              <strong>{{ formatarData(solicitacao.data) }}</strong>
+          <ng-container *ngIf="solicitacao.equipamentos && solicitacao.equipamentos.length">
+            <p class="equipamentos-titulo">Equipamentos contratados</p>
+            <div class="valor-linha" *ngFor="let e of solicitacao.equipamentos">
+              <span>{{ e.nomeEquipamento }}</span>
+              <span class="tag-incluso" *ngIf="e.incluso">Incluso</span>
+              <strong *ngIf="!e.incluso">{{ e.precoContratado | currency:'BRL':'symbol':'1.2-2' }}</strong>
             </div>
+          </ng-container>
 
-          </div>
-
-          <div class="detalhe">
-
-            <ion-icon name="time-outline"></ion-icon>
-
-            <div>
-
-              <span>Horário</span>
-
-              <strong>
-                {{ formatarHora(solicitacao.hora) }}
-                –
-                {{ formatarHora(solicitacao.hora + 1) }}
-              </strong>
-
-            </div>
-
-          </div>
-
+          <div class="valor-linha"><span>Total de equipamentos</span><strong>{{ solicitacao.valorEquipamentos | currency:'BRL':'symbol':'1.2-2' }}</strong></div>
+          <div class="valor-total"><span>Valor total</span><strong>{{ solicitacao.valorTotal | currency:'BRL':'symbol':'1.2-2' }}</strong></div>
         </div>
+        <ng-template #aluguelAntigo><p class="historico-sem-valor">Valores não registrados nesta solicitação antiga.</p></ng-template>
 
-        <!-- Mensagem -->
-        <div class="mensagem-area" *ngIf="solicitacao.mensagem">
-
-          <span>
-            {{ modoVisualizacao === 'RECEBIDOS'
-              ? 'Mensagem recebida'
-              : 'Mensagem enviada' }}
-          </span>
-
-          <p>{{ solicitacao.mensagem }}</p>
-
-        </div>
-
-        <button class="btn-ver-quadra"
-          *ngIf="quadras[solicitacao.quadraId]"
-          (click)="irParaQuadra(solicitacao.quadraId)">
-
-          Ver quadra
-
-          <ion-icon name="chevron-forward-outline"></ion-icon>
-
-        </button>
-
-      </div>
-
+        <p class="mensagem" *ngIf="solicitacao.mensagem"><strong>Mensagem:</strong> {{ solicitacao.mensagem }}</p>
+        <ion-button *ngIf="quadras[solicitacao.quadraId]" expand="block" shape="round" class="btn-secundario" (click)="irParaQuadra(solicitacao.quadraId)">Ver quadra</ion-button>
+      </article>
     </ng-container>
-
-    <ion-button expand="block"
-      shape="round"
-      class="btn-secundario"
-      (click)="voltar()">
-
-      Voltar
-
-    </ion-button>
-
   </div>
-
 </ion-content>
