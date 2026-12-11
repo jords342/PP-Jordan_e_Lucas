@@ -15,6 +15,12 @@ export class SolicitacaoService {
     return this.http.get<SolicitacaoModel>(`${this.API_URL}/${id}`);
   }
 
+  listarPorSolicitante(solicitanteId: string): Observable<SolicitacaoModel[]> {
+    return this.http.get<SolicitacaoModel[]>(
+      `${this.API_URL}/solicitante/${solicitanteId}`
+    );
+  }
+
   criar(quadraId: string, solicitanteId: string, data: string, hora: number, mensagem: string): Observable<SolicitacaoModel> {
     return this.http.post<SolicitacaoModel>(this.API_URL, {
       quadraId, solicitanteId, data, hora: hora.toString(), mensagem

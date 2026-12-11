@@ -10,8 +10,9 @@
     </div>
 
     <div class="menu-lista">
-      <!-- Seção de Preferências com a Chave de Modo Escuro -->
+
       <p class="menu-titulo">Preferências</p>
+
       <ion-item lines="full">
         <ion-icon name="moon-outline" slot="start"></ion-icon>
         <ion-label>Modo Escuro</ion-label>
@@ -35,10 +36,16 @@
         <ion-label>Minhas Conversas</ion-label>
       </ion-item>
 
+      <ion-item button detail="true" (click)="irPara('/app/historico-alugueis')">
+        <ion-icon name="receipt-outline" slot="start"></ion-icon>
+        <ion-label>Histórico de Aluguéis</ion-label>
+      </ion-item>
+
       <ion-item button detail="true" *ngIf="ehModerador" (click)="irPara('/app/quadras-pendentes')">
         <ion-icon name="eye-outline" slot="start"></ion-icon>
         <ion-label>(Moderação) Aceitar Quadras</ion-label>
       </ion-item>
+
     </div>
 
     <ion-button expand="block" shape="round" class="btn-sair" (click)="sair()">

@@ -6,7 +6,10 @@ import {
 } from '@ionic/angular/standalone';
 import { NavController } from '@ionic/angular';
 import { addIcons } from 'ionicons';
-import { personOutline, eyeOutline, basketballOutline, peopleOutline, moonOutline } from 'ionicons/icons';
+import {
+  personOutline, eyeOutline, basketballOutline,
+  peopleOutline, moonOutline, receiptOutline
+} from 'ionicons/icons';
 
 import { UsuarioModel } from 'src/app/model/usuario.model';
 import { UsuarioService } from 'src/app/services/usuario.service';
@@ -17,7 +20,10 @@ import { ThemeService } from 'src/app/services/theme.service';
   templateUrl: './conta.page.html',
   styleUrls: ['./conta.page.scss'],
   standalone: true,
-  imports: [IonButton, IonItem, IonLabel, IonIcon, IonContent, IonToggle, CommonModule]
+  imports: [
+    IonButton, IonItem, IonLabel,
+    IonIcon, IonContent, IonToggle, CommonModule
+  ]
 })
 export class ContaPage implements OnInit {
 
@@ -30,7 +36,10 @@ export class ContaPage implements OnInit {
     private themeService: ThemeService,
     private navController: NavController
   ) {
-    addIcons({ personOutline, eyeOutline, basketballOutline, peopleOutline, moonOutline });
+    addIcons({
+      personOutline, eyeOutline, basketballOutline,
+      peopleOutline, moonOutline, receiptOutline
+    });
   }
 
   ngOnInit() {

@@ -43,6 +43,10 @@ export const routes: Routes = [
         loadComponent: () => import('./pages/conversas/conversas.page').then(m => m.ConversasPage)
       },
       {
+        path: 'historico-alugueis',
+        loadComponent: () => import('./pages/historico-alugueis/historico-alugueis.page').then(m => m.HistoricoAlugueisPage)
+      },
+      {
         path: 'conversa/:id',
         loadComponent: () => import('./pages/conversa/conversa.page').then(m => m.ConversaPage)
       },
@@ -72,16 +76,5 @@ export const routes: Routes = [
       },
       { path: '', redirectTo: 'main', pathMatch: 'full' }
     ]
-  },
-
-
-
-
-
-
-
-
-
-
-
+  }
 ];

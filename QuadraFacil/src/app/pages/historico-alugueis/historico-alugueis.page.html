@@ -1,0 +1,175 @@
+<ion-content [fullscreen]="false">
+
+  <ion-refresher slot="fixed" (ionRefresh)="carregarHistorico($event)">
+    <ion-refresher-content
+      pullingText="Puxe para atualizar"
+      refreshingSpinner="crescent">
+    </ion-refresher-content>
+  </ion-refresher>
+
+  <div class="historico-container">
+
+    <p class="titulo">Histórico de Aluguéis</p>
+
+    <p class="subtitulo">
+      Acompanhe suas solicitações de aluguel.
+    </p>
+
+    <!-- Filtro -->
+    <div class="app-input-wrapper">
+
+      <ion-select
+        label="Filtrar por situação"
+        labelPlacement="stacked"
+        interface="popover"
+        [(ngModel)]="filtroStatus"
+        (ionChange)="filtrarSolicitacoes()">
+
+        <ion-select-option value="TODOS">Todos</ion-select-option>
+        <ion-select-option value="PENDENTE">Pendentes</ion-select-option>
+        <ion-select-option value="ACEITA">Confirmados</ion-select-option>
+        <ion-select-option value="RECUSADA">Recusados</ion-select-option>
+        <ion-select-option value="CANCELADA">Cancelados</ion-select-option>
+
+      </ion-select>
+
+    </div>
+
+    <p class="resultados" *ngIf="!carregando && !erroCarregamento">
+      {{ solicitacoesFiltradas.length }}
+      {{ solicitacoesFiltradas.length === 1 ? 'solicitação' : 'solicitações' }}
+    </p>
+
+    <!-- Carregamento -->
+    <p class="vazio" *ngIf="carregando">
+      Carregando histórico...
+    </p>
+
+    <!-- Erro -->
+    <div class="estado-vazio" *ngIf="erroCarregamento">
+
+      <p>Não foi possível carregar seu histórico.</p>
+
+      <ion-button fill="clear" (click)="carregarHistorico()">
+        Tentar novamente
+      </ion-button>
+
+    </div>
+
+    <!-- Histórico vazio -->
+    <div class="estado-vazio"
+      *ngIf="!carregando && !erroCarregamento
+        && solicitacoesFiltradas.length === 0">
+
+      <ion-icon name="receipt-outline"></ion-icon>
+
+      <p>Nenhum aluguel encontrado.</p>
+
+      <span>Suas solicitações aparecerão aqui.</span>
+
+    </div>
+
+    <!-- Cards -->
+    <div class="aluguel-card"
+      *ngFor="let solicitacao of solicitacoesFiltradas">
+
+      <div class="card-topo">
+
+        <div class="foto-quadra">
+
+          <img
+            *ngIf="fotos[solicitacao.quadraId]"
+            [src]="fotos[solicitacao.quadraId]"
+            alt="Foto da quadra">
+
+          <ion-icon
+            *ngIf="!fotos[solicitacao.quadraId]"
+            name="image-outline">
+          </ion-icon>
+
+        </div>
+
+        <div class="quadra-dados">
+
+          <p class="quadra-nome">
+            {{ quadras[solicitacao.quadraId]?.nome || 'Quadra indisponível' }}
+          </p>
+
+          <p class="quadra-endereco"
+            *ngIf="quadras[solicitacao.quadraId]">
+
+            <ion-icon name="location-outline"></ion-icon>
+            {{ quadras[solicitacao.quadraId].endereco }}
+
+          </p>
+
+          <span class="status"
+            [ngClass]="solicitacao.status.toLowerCase()">
+
+            <span class="status-ponto"></span>
+            {{ textoStatus(solicitacao) }}
+
+          </span>
+
+        </div>
+
+      </div>
+
+      <div class="aluguel-detalhes">
+
+        <div class="detalhe">
+
+          <ion-icon name="calendar-outline"></ion-icon>
+
+          <div>
+            <span>Data do aluguel</span>
+            <strong>{{ formatarData(solicitacao.data) }}</strong>
+          </div>
+
+        </div>
+
+        <div class="detalhe">
+
+          <ion-icon name="time-outline"></ion-icon>
+
+          <div>
+            <span>Horário</span>
+            <strong>
+              {{ formatarHora(solicitacao.hora) }}
+              –
+              {{ formatarHora(solicitacao.hora + 1) }}
+            </strong>
+          </div>
+
+        </div>
+
+      </div>
+
+      <div class="mensagem-area" *ngIf="solicitacao.mensagem">
+
+        <span>Mensagem enviada</span>
+        <p>{{ solicitacao.mensagem }}</p>
+
+      </div>
+
+      <button class="btn-ver-quadra"
+        *ngIf="quadras[solicitacao.quadraId]"
+        (click)="irParaQuadra(solicitacao.quadraId)">
+
+        Ver quadra
+        <ion-icon name="chevron-forward-outline"></ion-icon>
+
+      </button>
+
+    </div>
+
+    <ion-button expand="block"
+      shape="round"
+      class="btn-secundario"
+      (click)="voltar()">
+      Voltar
+    </ion-button>
+
+  </div>
+
+</ion-content>
