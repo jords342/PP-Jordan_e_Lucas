@@ -7,7 +7,9 @@ import { SolicitacaoModel } from '../model/solicitacao.model';
   providedIn: 'root',
 })
 export class SolicitacaoService {
-  private readonly API_URL = 'https://apiquadrafacil.onrender.com/api/v1/solicitacoes';
+
+  private readonly API_URL =
+    'https://apiquadrafacil.onrender.com/api/v1/solicitacoes';
 
   constructor(private http: HttpClient) {}
 
@@ -21,21 +23,44 @@ export class SolicitacaoService {
     );
   }
 
-  criar(quadraId: string, solicitanteId: string, data: string, hora: number, mensagem: string): Observable<SolicitacaoModel> {
+  listarPorDono(donoId: string): Observable<SolicitacaoModel[]> {
+    return this.http.get<SolicitacaoModel[]>(
+      `${this.API_URL}/dono/${donoId}`
+    );
+  }
+
+  criar(
+    quadraId: string,
+    solicitanteId: string,
+    data: string,
+    hora: number,
+    mensagem: string
+  ): Observable<SolicitacaoModel> {
+
     return this.http.post<SolicitacaoModel>(this.API_URL, {
-      quadraId, solicitanteId, data, hora: hora.toString(), mensagem
+      quadraId,
+      solicitanteId,
+      data,
+      hora: hora.toString(),
+      mensagem
     });
   }
 
   aceitar(id: string, usuarioId: string): Observable<SolicitacaoModel> {
-    return this.http.patch<SolicitacaoModel>(`${this.API_URL}/${id}/aceitar`, { usuarioId });
+    return this.http.patch<SolicitacaoModel>(
+      `${this.API_URL}/${id}/aceitar`, { usuarioId }
+    );
   }
 
   recusar(id: string, usuarioId: string): Observable<SolicitacaoModel> {
-    return this.http.patch<SolicitacaoModel>(`${this.API_URL}/${id}/recusar`, { usuarioId });
+    return this.http.patch<SolicitacaoModel>(
+      `${this.API_URL}/${id}/recusar`, { usuarioId }
+    );
   }
 
   cancelar(id: string, usuarioId: string): Observable<SolicitacaoModel> {
-    return this.http.patch<SolicitacaoModel>(`${this.API_URL}/${id}/cancelar`, { usuarioId });
+    return this.http.patch<SolicitacaoModel>(
+      `${this.API_URL}/${id}/cancelar`, { usuarioId }
+    );
   }
 }

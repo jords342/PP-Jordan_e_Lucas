@@ -15,6 +15,23 @@
       Acompanhe suas solicitações de aluguel.
     </p>
 
+    <!-- Seleção de modalidade -->
+    <ion-segment
+      *ngIf="possuiQuadras"
+      class="historico-segment"
+      [(ngModel)]="modoVisualizacao"
+      (ionChange)="alterarVisualizacao()">
+
+      <ion-segment-button value="RECEBIDOS">
+        <ion-label>Aluguéis recebidos</ion-label>
+      </ion-segment-button>
+
+      <ion-segment-button value="MEUS">
+        <ion-label>Meus aluguéis</ion-label>
+      </ion-segment-button>
+
+    </ion-segment>
+
     <!-- Filtro -->
     <div class="app-input-wrapper">
 
@@ -25,19 +42,38 @@
         [(ngModel)]="filtroStatus"
         (ionChange)="filtrarSolicitacoes()">
 
-        <ion-select-option value="TODOS">Todos</ion-select-option>
-        <ion-select-option value="PENDENTE">Pendentes</ion-select-option>
-        <ion-select-option value="ACEITA">Confirmados</ion-select-option>
-        <ion-select-option value="RECUSADA">Recusados</ion-select-option>
-        <ion-select-option value="CANCELADA">Cancelados</ion-select-option>
+        <ion-select-option value="TODOS">
+          Todos
+        </ion-select-option>
+
+        <ion-select-option value="PENDENTE">
+          Pendentes
+        </ion-select-option>
+
+        <ion-select-option value="ACEITA">
+          Confirmados
+        </ion-select-option>
+
+        <ion-select-option value="RECUSADA">
+          Recusados
+        </ion-select-option>
+
+        <ion-select-option value="CANCELADA">
+          Cancelados
+        </ion-select-option>
 
       </ion-select>
 
     </div>
 
     <p class="resultados" *ngIf="!carregando && !erroCarregamento">
+
       {{ solicitacoesFiltradas.length }}
-      {{ solicitacoesFiltradas.length === 1 ? 'solicitação' : 'solicitações' }}
+
+      {{ solicitacoesFiltradas.length === 1
+        ? 'solicitação'
+        : 'solicitações' }}
+
     </p>
 
     <!-- Carregamento -->
@@ -65,109 +101,164 @@
 
       <p>Nenhum aluguel encontrado.</p>
 
-      <span>Suas solicitações aparecerão aqui.</span>
+      <span>
+        {{ modoVisualizacao === 'RECEBIDOS'
+          ? 'As solicitações para suas quadras aparecerão aqui.'
+          : 'Suas solicitações de aluguel aparecerão aqui.' }}
+      </span>
 
     </div>
 
     <!-- Cards -->
-    <div class="aluguel-card"
-      *ngFor="let solicitacao of solicitacoesFiltradas">
+    <ng-container *ngIf="!carregando && !erroCarregamento">
 
-      <div class="card-topo">
+      <div class="aluguel-card"
+        *ngFor="let solicitacao of solicitacoesFiltradas">
 
-        <div class="foto-quadra">
+        <div class="card-topo">
 
-          <img
-            *ngIf="fotos[solicitacao.quadraId]"
-            [src]="fotos[solicitacao.quadraId]"
-            alt="Foto da quadra">
+          <div class="foto-quadra">
 
-          <ion-icon
-            *ngIf="!fotos[solicitacao.quadraId]"
-            name="image-outline">
-          </ion-icon>
+            <img
+              *ngIf="fotos[solicitacao.quadraId]"
+              [src]="fotos[solicitacao.quadraId]"
+              alt="Foto da quadra">
+
+            <ion-icon
+              *ngIf="!fotos[solicitacao.quadraId]"
+              name="image-outline">
+            </ion-icon>
+
+          </div>
+
+          <div class="quadra-dados">
+
+            <p class="quadra-nome">
+
+              {{ quadras[solicitacao.quadraId]?.nome
+                || 'Quadra indisponível' }}
+
+            </p>
+
+            <p class="quadra-endereco"
+              *ngIf="quadras[solicitacao.quadraId]">
+
+              <ion-icon name="location-outline"></ion-icon>
+
+              {{ quadras[solicitacao.quadraId].endereco }}
+
+            </p>
+
+            <span class="status"
+              [ngClass]="solicitacao.status.toLowerCase()">
+
+              <span class="status-ponto"></span>
+
+              {{ textoStatus(solicitacao) }}
+
+            </span>
+
+          </div>
 
         </div>
 
-        <div class="quadra-dados">
+        <!-- Solicitante ou proprietário -->
+        <div class="aluguel-usuario">
 
-          <p class="quadra-nome">
-            {{ quadras[solicitacao.quadraId]?.nome || 'Quadra indisponível' }}
-          </p>
+          <ion-icon name="person-outline"></ion-icon>
 
-          <p class="quadra-endereco"
-            *ngIf="quadras[solicitacao.quadraId]">
+          <div *ngIf="modoVisualizacao === 'RECEBIDOS'">
 
-            <ion-icon name="location-outline"></ion-icon>
-            {{ quadras[solicitacao.quadraId].endereco }}
+            <span>Solicitante</span>
 
-          </p>
+            <strong>
+              {{ nomesUsuarios[solicitacao.solicitanteId]
+                || 'Usuário' }}
+            </strong>
 
-          <span class="status"
-            [ngClass]="solicitacao.status.toLowerCase()">
+          </div>
 
-            <span class="status-ponto"></span>
-            {{ textoStatus(solicitacao) }}
+          <div *ngIf="modoVisualizacao === 'MEUS'">
 
+            <span>Proprietário</span>
+
+            <strong>
+              {{ nomesUsuarios[solicitacao.donoId]
+                || 'Usuário' }}
+            </strong>
+
+          </div>
+
+        </div>
+
+        <!-- Data e horário -->
+        <div class="aluguel-detalhes">
+
+          <div class="detalhe">
+
+            <ion-icon name="calendar-outline"></ion-icon>
+
+            <div>
+              <span>Data do aluguel</span>
+              <strong>{{ formatarData(solicitacao.data) }}</strong>
+            </div>
+
+          </div>
+
+          <div class="detalhe">
+
+            <ion-icon name="time-outline"></ion-icon>
+
+            <div>
+
+              <span>Horário</span>
+
+              <strong>
+                {{ formatarHora(solicitacao.hora) }}
+                –
+                {{ formatarHora(solicitacao.hora + 1) }}
+              </strong>
+
+            </div>
+
+          </div>
+
+        </div>
+
+        <!-- Mensagem -->
+        <div class="mensagem-area" *ngIf="solicitacao.mensagem">
+
+          <span>
+            {{ modoVisualizacao === 'RECEBIDOS'
+              ? 'Mensagem recebida'
+              : 'Mensagem enviada' }}
           </span>
 
-        </div>
-
-      </div>
-
-      <div class="aluguel-detalhes">
-
-        <div class="detalhe">
-
-          <ion-icon name="calendar-outline"></ion-icon>
-
-          <div>
-            <span>Data do aluguel</span>
-            <strong>{{ formatarData(solicitacao.data) }}</strong>
-          </div>
+          <p>{{ solicitacao.mensagem }}</p>
 
         </div>
 
-        <div class="detalhe">
+        <button class="btn-ver-quadra"
+          *ngIf="quadras[solicitacao.quadraId]"
+          (click)="irParaQuadra(solicitacao.quadraId)">
 
-          <ion-icon name="time-outline"></ion-icon>
+          Ver quadra
 
-          <div>
-            <span>Horário</span>
-            <strong>
-              {{ formatarHora(solicitacao.hora) }}
-              –
-              {{ formatarHora(solicitacao.hora + 1) }}
-            </strong>
-          </div>
+          <ion-icon name="chevron-forward-outline"></ion-icon>
 
-        </div>
+        </button>
 
       </div>
 
-      <div class="mensagem-area" *ngIf="solicitacao.mensagem">
-
-        <span>Mensagem enviada</span>
-        <p>{{ solicitacao.mensagem }}</p>
-
-      </div>
-
-      <button class="btn-ver-quadra"
-        *ngIf="quadras[solicitacao.quadraId]"
-        (click)="irParaQuadra(solicitacao.quadraId)">
-
-        Ver quadra
-        <ion-icon name="chevron-forward-outline"></ion-icon>
-
-      </button>
-
-    </div>
+    </ng-container>
 
     <ion-button expand="block"
       shape="round"
       class="btn-secundario"
       (click)="voltar()">
+
       Voltar
+
     </ion-button>
 
   </div>
