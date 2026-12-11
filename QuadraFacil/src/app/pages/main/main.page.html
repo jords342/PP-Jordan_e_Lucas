@@ -1,124 +1,27 @@
 <ion-content [fullscreen]="false" [scrollEvents]="true">
-
-  <ion-refresher slot="fixed" (ionRefresh)="recarregar($event)">
-    <ion-refresher-content
-      pullingText="Puxe para atualizar"
-      refreshingSpinner="crescent">
-    </ion-refresher-content>
-  </ion-refresher>
-
-  <div class="main-container">
-
-    <!-- Ordenação -->
-    <div class="app-input-wrapper">
-      <ion-select
-        label="Ordenar por"
-        labelPlacement="stacked"
-        [(ngModel)]="ordenacao"
-        (ionChange)="ordenarQuadras()"
-        interface="popover">
-
-        <ion-select-option value="PADRAO">
-          Padrão
-        </ion-select-option>
-
-        <ion-select-option value="AVALIACAO">
-          Melhores avaliações
-        </ion-select-option>
-
-        <ion-select-option value="MENOR_PRECO">
-          Menor preço
-        </ion-select-option>
-
-        <ion-select-option value="MAIOR_PRECO">
-          Maior preço
-        </ion-select-option>
-
-      </ion-select>
-    </div>
-
-    <p *ngIf="quadras.length === 0" class="vazio">
-      Nenhuma quadra disponível no momento.
-    </p>
-
-    <div class="quadra-card"
-      *ngFor="let quadra of quadras"
-      (click)="irParaQuadra(quadra.idQuadra)">
-
-      <!-- Foto -->
-      <div class="quadra-foto">
-
-        <img
-          *ngIf="fotos[quadra.idQuadra]"
-          [src]="fotos[quadra.idQuadra]"
-          alt="Foto da quadra">
-
-        <div *ngIf="!fotos[quadra.idQuadra]" class="sem-foto">
-          <ion-icon name="image-outline"></ion-icon>
-        </div>
-
-      </div>
-
-      <!-- Informações -->
-      <div class="quadra-info">
-
-        <p class="quadra-nome">{{ quadra.nome }}</p>
-
-        <!-- Avaliação -->
-        <div class="card-avaliacao"
-          *ngIf="quantidadesAvaliacoes[quadra.idQuadra] > 0; else semAvaliacao">
-
-          <ion-icon name="star"></ion-icon>
-
-          <span>
-            {{ medias[quadra.idQuadra] | number:'1.1-1' }}
-            ({{ quantidadesAvaliacoes[quadra.idQuadra] }})
-          </span>
-
-        </div>
-
-        <ng-template #semAvaliacao>
-          <p class="card-sem-avaliacao"
-            *ngIf="quantidadesAvaliacoes[quadra.idQuadra] === 0">
-            Sem avaliações
-          </p>
-        </ng-template>
-
-        <!-- Endereço -->
-        <p class="quadra-endereco">
-          <ion-icon name="location-outline"></ion-icon>
-          {{ quadra.endereco }}
-        </p>
-
-        <!-- Esportes -->
-        <div class="card-esportes"
-          *ngIf="quadra.esportes && quadra.esportes.length > 0">
-
-          <span class="esporte-tag"
-            *ngFor="let esporte of quadra.esportes">
-            {{ esporte }}
-          </span>
-
-        </div>
-
-        <!-- Preço -->
-        <p class="card-preco">
-
-          <ng-container *ngIf="quadra.precoAluguel > 0; else gratuito">
-            {{ quadra.precoAluguel | currency:'BRL':'symbol':'1.2-2' }}
-            <span>/ hora</span>
-          </ng-container>
-
-          <ng-template #gratuito>
-            Gratuito
-          </ng-template>
-
-        </p>
-
-      </div>
-
-    </div>
-
+<ion-refresher slot="fixed" (ionRefresh)="recarregar($event)"><ion-refresher-content pullingText="Puxe para atualizar" refreshingSpinner="crescent"></ion-refresher-content></ion-refresher>
+<div class="main-container">
+<div class="app-input-wrapper"><ion-select label="Ordenar por" labelPlacement="stacked" [(ngModel)]="ordenacao" (ionChange)="ordenarQuadras()" interface="popover">
+<ion-select-option value="PADRAO">Padrão</ion-select-option><ion-select-option value="AVALIACAO">Melhores avaliações</ion-select-option><ion-select-option value="MENOR_PRECO">Menor preço</ion-select-option><ion-select-option value="MAIOR_PRECO">Maior preço</ion-select-option>
+</ion-select></div><p class="vazio" *ngIf="carregando">Carregando quadras...</p><div *ngIf="erroCarregamento" class="vazio"><p>Não foi possível carregar as quadras.</p><ion-button fill="clear" (click)="carregarQuadras()">Tentar novamente</ion-button></div><p class="vazio" *ngIf="!carregando && !erroCarregamento && quadras.length === 0">Nenhuma quadra encontrada.</p><div class="quadra-card" *ngFor="let quadra of quadras" (click)="irParaQuadra(quadra.idQuadra)">
+  <div class="quadra-foto">
+    <img *ngIf="fotos[quadra.idQuadra]" [src]="fotos[quadra.idQuadra]" alt="Foto da quadra">
+    <div *ngIf="!fotos[quadra.idQuadra]" class="sem-foto"><ion-icon name="image-outline"></ion-icon></div>
+    <button type="button" class="btn-favorito" aria-label="Alternar favorito"
+  [disabled]="favoritoService.ocupado(quadra.idQuadra)"
+  [attr.aria-pressed]="favoritoService.ehFavorita(quadra.idQuadra)"
+  (click)="$event.stopPropagation(); favoritoService.alternar(quadra.idQuadra)">
+  <ion-icon [name]="favoritoService.ehFavorita(quadra.idQuadra) ? 'star' : 'star-outline'"
+    [class.favoritada]="favoritoService.ehFavorita(quadra.idQuadra)"></ion-icon>
+</button>
   </div>
-
-</ion-content>
+  <div class="quadra-info">
+    <p class="quadra-nome">{{ quadra.nome }}</p>
+    <div class="card-avaliacao" *ngIf="quantidadesAvaliacoes[quadra.idQuadra] > 0"><ion-icon name="star"></ion-icon><span>{{ medias[quadra.idQuadra] | number:'1.1-1' }} ({{ quantidadesAvaliacoes[quadra.idQuadra] }})</span></div>
+    <p class="card-sem-avaliacao" *ngIf="quantidadesAvaliacoes[quadra.idQuadra] === 0">Sem avaliações</p>
+    <p class="quadra-endereco"><ion-icon name="location-outline"></ion-icon>{{ quadra.endereco }}</p>
+    <div class="card-esportes" *ngIf="quadra.esportes && quadra.esportes.length > 0"><span class="esporte-tag" *ngFor="let esporte of quadra.esportes">{{ esporte }}</span></div>
+    <div class="card-funcionamento"><span class="status-funcionamento" [class.aberta]="estaAberta(quadra)" [class.fechada]="!estaAberta(quadra)"><span class="status-ponto"></span>{{ estaAberta(quadra) ? 'Aberta agora' : 'Fechada agora' }}</span></div>
+    <p class="card-preco"><ng-container *ngIf="quadra.precoAluguel > 0; else semPreco">{{ quadra.precoAluguel | currency:'BRL':'symbol':'1.2-2' }} <span>/ hora</span></ng-container><ng-template #semPreco>Preço não informado</ng-template></p>
+  </div>
+</div></div></ion-content>
